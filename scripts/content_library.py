@@ -73,7 +73,7 @@ L10N = {
         "intro": "Practical answers about files, formats, PDFs, images, audio, video, QR codes and everyday digital work, with sourced technology news.",
         "all": "All Articles", "categories": "Article categories", "featured": "Featured", "latest": "Latest articles",
         "page": "Page", "of": "of", "prev": "Previous", "next": "Next", "pagination": "Blog pages",
-        "min_read": "min read", "reading": "Reading time", "published": "Published", "updated": "Updated", "category": "Category",
+        "min_read": "min read", "reading": "Reading time", "author": "Written by", "published": "Published", "updated": "Updated", "category": "Category",
         "in_article": "In this article", "tools": "Convertios tools for this task", "related": "Related articles",
         "back": "Back to the blog", "sources": "Sources", "source_date": "Source date", "status": "Status",
         "publisher": "Published by Convertios", "explore": "Explore by topic", "articles": "articles",
@@ -103,7 +103,7 @@ L10N = {
         "intro": "Respuestas prácticas sobre archivos, formatos, PDF, imágenes, audio, vídeo, códigos QR y trabajo digital, con noticias tecnológicas verificadas.",
         "all": "Todos los artículos", "categories": "Categorías de artículos", "featured": "Destacado", "latest": "Últimos artículos",
         "page": "Página", "of": "de", "prev": "Anterior", "next": "Siguiente", "pagination": "Páginas del blog",
-        "min_read": "min de lectura", "reading": "Lectura", "published": "Publicado", "updated": "Actualizado", "category": "Categoría",
+        "min_read": "min de lectura", "reading": "Lectura", "author": "Autor", "published": "Publicado", "updated": "Actualizado", "category": "Categoría",
         "in_article": "En este artículo", "tools": "Herramientas de Convertios para esta tarea", "related": "Artículos relacionados",
         "back": "Volver al blog", "sources": "Fuentes", "source_date": "Fecha de la fuente", "status": "Estado",
         "publisher": "Publicado por Convertios", "explore": "Explorar por tema", "articles": "artículos",
@@ -133,7 +133,7 @@ L10N = {
         "intro": "إجابات عملية عن الملفات والصيغ وملفات PDF والصور والصوت والفيديو ورموز QR والعمل الرقمي اليومي، مع أخبار تقنية موثقة المصادر.",
         "all": "كل المقالات", "categories": "تصنيفات المقالات", "featured": "مقال مميز", "latest": "أحدث المقالات",
         "page": "الصفحة", "of": "من", "prev": "السابق", "next": "التالي", "pagination": "صفحات المدونة",
-        "min_read": "دقائق قراءة", "reading": "مدة القراءة", "published": "تاريخ النشر", "updated": "آخر تحديث", "category": "التصنيف",
+        "min_read": "دقائق قراءة", "reading": "مدة القراءة", "author": "الكاتب", "published": "تاريخ النشر", "updated": "آخر تحديث", "category": "التصنيف",
         "in_article": "في هذا المقال", "tools": "أدوات Convertios لهذه المهمة", "related": "مقالات ذات صلة",
         "back": "العودة إلى المدونة", "sources": "المصادر", "source_date": "تاريخ المصدر", "status": "الحالة",
         "publisher": "نشرته Convertios", "explore": "تصفح حسب الموضوع", "articles": "مقالات",
@@ -163,7 +163,7 @@ L10N = {
         "intro": "Respostas práticas sobre arquivos, formatos, PDFs, imagens, áudio, vídeo, QR codes e trabalho digital, com notícias de tecnologia com fontes.",
         "all": "Todos os artigos", "categories": "Categorias de artigos", "featured": "Destaque", "latest": "Artigos recentes",
         "page": "Página", "of": "de", "prev": "Anterior", "next": "Próxima", "pagination": "Páginas do blog",
-        "min_read": "min de leitura", "reading": "Leitura", "published": "Publicado", "updated": "Atualizado", "category": "Categoria",
+        "min_read": "min de leitura", "reading": "Leitura", "author": "Autor", "published": "Publicado", "updated": "Atualizado", "category": "Categoria",
         "in_article": "Neste artigo", "tools": "Ferramentas da Convertios para esta tarefa", "related": "Artigos relacionados",
         "back": "Voltar ao blog", "sources": "Fontes", "source_date": "Data da fonte", "status": "Status",
         "publisher": "Publicado pela Convertios", "explore": "Explore por assunto", "articles": "artigos",
@@ -570,6 +570,14 @@ def breadcrumb_node(items):
         for i, (name, link) in enumerate(items)]}
 
 
+AUTHOR_NAME = "Mohamed Albadareen"
+
+
+def author(lang):
+    """The person who runs Convertios; the About page describes who he is and how articles are made."""
+    return {"@type": "Person", "name": AUTHOR_NAME, "url": url(lang, "about/")}
+
+
 def publisher():
     return {"@type": "Organization", "name": "Convertios", "url": f"{BASE}/", "logo": {"@type": "ImageObject", "url": f"{BASE}/convertios-logo.png"}}
 
@@ -767,13 +775,14 @@ def article_page(topic: Topic, lang: str, published: list[Topic], robots="index,
         "@type": schema_type, "headline": v.title[:110], "description": v.description, "url": canonical,
         "mainEntityOfPage": canonical, "inLanguage": HREFLANG[lang], "datePublished": topic.published.isoformat(),
         "dateModified": topic.meta.get("updated", topic.published.isoformat()), "image": og_image(topic),
-        "articleSection": t["cat"][topic.category], "wordCount": v.words, "author": publisher(), "publisher": publisher(),
+        "articleSection": t["cat"][topic.category], "wordCount": v.words, "author": author(lang), "publisher": publisher(),
     }
     if topic.sources:
         article_node["citation"] = [s["url"] for s in topic.sources]
     crumbs = breadcrumb_node([(t["home"], url(lang)), (t["blog"], url(lang, "blog/")),
                               (t["cat"][topic.category], url(lang, f"blog/category/{topic.category}/")), (v.title, None)])
-    facts = [f'<li><span>{t["published"]}</span><time datetime="{topic.published.isoformat()}">{fmt_date(lang, topic.published)}</time></li>']
+    facts = [f'<li><span>{t["author"]}</span><a href="{local(lang, "about/")}">{AUTHOR_NAME}</a></li>']
+    facts += [f'<li><span>{t["published"]}</span><time datetime="{topic.published.isoformat()}">{fmt_date(lang, topic.published)}</time></li>']
     if topic.meta.get("updated"):
         u = date.fromisoformat(topic.meta["updated"])
         facts.append(f'<li><span>{t["updated"]}</span><time datetime="{u.isoformat()}">{fmt_date(lang, u)}</time></li>')
