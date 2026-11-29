@@ -338,58 +338,39 @@ No requiere instalación; las conversiones se realizan en el navegador con preci
 <!-- SEO BOOST -->
 
 
-<div class="tool-description">
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Convierte peso, longitud y temperatura con factores exactos</h2>
+<p>Escribe un número, elige una conversión y obtén el resultado con tres decimales. El cálculo se hace en tu navegador. Incluye diez conversiones cotidianas entre unidades métricas e imperiales.</p>
 
-<h2>Qué hace esta herramienta</h2>
-<p>
-Convierte unidades habituales como kilogramos y libras, metros y pies, o Celsius y Fahrenheit con resultados fiables.
-</p>
+<h2>Las conversiones y sus factores</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Conversión</th><th>Cómo se calcula</th><th>Comprobación rápida</th></tr></thead>
+<tbody>
+<tr><td>Kilogramos ⇄ Libras</td><td>1 lb = 0,45359237 kg exactamente (definición internacional)</td><td>70 kg = 154,324 lb</td></tr>
+<tr><td>Gramos ⇄ Kilogramos</td><td>1 kg = 1000 g</td><td>250 g = 0,250 kg</td></tr>
+<tr><td>Metros ⇄ Pies</td><td>1 pie = 0,3048 m exactamente</td><td>1,80 m = 5,906 pies</td></tr>
+<tr><td>Kilómetros ⇄ Metros</td><td>1 km = 1000 m</td><td>5 km = 5000 m</td></tr>
+<tr><td>Celsius → Fahrenheit</td><td>°F = °C × 9/5 + 32</td><td>37 °C = 98,600 °F</td></tr>
+<tr><td>Fahrenheit → Celsius</td><td>°C = (°F − 32) × 5/9</td><td>350 °F = 176,667 °C</td></tr>
+</tbody></table></div>
+<p>El resultado se muestra con punto decimal (por ejemplo, 154.324).</p>
 
-<p>
-Funciona al instante en el navegador sin calculadoras ni programas externos.
-</p>
-
-<h2>Cómo usarla</h2>
+<h2>Evita los errores habituales</h2>
 <ul>
-<li>Introduce el valor</li>
-<li>Selecciona el tipo de conversión</li>
-<li>Consulta el resultado al instante</li>
+<li><strong>Aquí los pies son decimales, no pies y pulgadas.</strong> 5,906 pies no son "5 pies y 9 pulgadas". Para obtener pulgadas, multiplica la parte decimal por 12: 0,906 × 12 ≈ 10,9, así que 1,80 m son unos 5 pies y 11 pulgadas.</li>
+<li><strong>Las diferencias de temperatura no se convierten como temperaturas.</strong> Una subida de 10 °C es una subida de 18 °F, no de 50 °F, porque el +32 solo se aplica a lecturas reales.</li>
+<li><strong>Redondea solo al final.</strong> Los resultados se muestran con tres decimales; si vuelves a convertir, usa el número completo y no uno redondeado.</li>
+<li>Los valores negativos funcionan en temperatura, por ejemplo −40 °C = −40 °F.</li>
 </ul>
 
-<p>
-La conversión se realiza en tiempo real para probar varios valores rápidamente.
-</p>
-
-<h2>Evita errores al convertir unidades</h2>
-<p>Comprueba la unidad de origen y la de destino antes de usar el número en una receta, un cálculo o una especificación. Una cifra correcta con una unidad equivocada puede dar un resultado erróneo.</p>
-
-<h2>¿Por qué usar un conversor de unidades?</h2>
-<p>
-Los países usan unidades diferentes. Un conversor permite cambiar entre ellas sin cálculos manuales, ahorrando tiempo y errores.
-</p>
-
-<p>
-Resulta útil con datos internacionales, viajes y medidas técnicas.
-</p>
-
-<h2>Comprobaciones y limitaciones</h2>
-<p>El redondeo importa: conserva decimales durante los cálculos y redondea al final. Las conversiones de temperatura no siguen la misma regla que las de longitud o masa.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>¿Este conversor es gratuito?</strong><br>
-Sí. La herramienta es totalmente gratuita y no tiene costes ocultos.</p>
-
-<p><strong>¿Requiere instalación?</strong><br>
-No. Funciona directamente en el navegador.</p>
-
-<p><strong>¿Los resultados son precisos?</strong><br>
-Sí. Usa fórmulas de medición estándar.</p>
-
-<p><strong>¿Puedo usarla en el móvil?</strong><br>
-Sí. Funciona en dispositivos modernos, incluidos teléfonos y tabletas.</p>
-
-</div>
+<h2>Preguntas sobre convertir unidades</h2>
+<h3>¿Por qué el factor de la libra es 0,45359237?</h3>
+<p>Desde 1959 la libra se define como exactamente 0,45359237 kg, y el pie como exactamente 0,3048 m. Usar las definiciones evita los pequeños errores de factores redondeados como 2,2.</p>
+<h3>¿Puede convertir otras unidades, como millas u onzas?</h3>
+<p>Todavía no. El conversor incluye las diez conversiones de la lista.</p>
+<p>Lectura relacionada: <a href="/es/blog/unit-conversion-mistakes/">Errores habituales al convertir unidades y cómo evitarlos</a></p>
+</section>
 
 
 <!-- MORE TOOLS -->
@@ -431,7 +412,7 @@ Sí. Funciona en dispositivos modernos, incluidos teléfonos y tabletas.</p>
 
 </footer>
 
-<script> function convert(){ let value = parseFloat(document.getElementById("value").value); let type = document.getElementById("conversion").value; if(isNaN(value)){ document.getElementById("result").innerHTML = "Resultado: introduce un valor"; return; } let result = 0; if(type=="kg-lb") result=value*2.20462; if(type=="lb-kg") result=value/2.20462; if(type=="g-kg") result=value/1000; if(type=="kg-g") result=value*1000; if(type=="m-ft") result=value*3.28084; if(type=="ft-m") result=value/3.28084; if(type=="km-m") result=value*1000; if(type=="m-km") result=value/1000; if(type=="c-f") result=(value*9/5)+32; if(type=="f-c") result=(value-32)*5/9; document.getElementById("result").innerHTML = "Resultado: " + result.toFixed(3); } </script>
+<script> function convert(){ let value = parseFloat(document.getElementById("value").value); let type = document.getElementById("conversion").value; if(isNaN(value)){ document.getElementById("result").innerHTML = "Resultado: introduce un valor"; return; } let result = 0; /* exact definitions: 1 lb = 0.45359237 kg, 1 ft = 0.3048 m */ if(type=="kg-lb") result=value/0.45359237; if(type=="lb-kg") result=value*0.45359237; if(type=="g-kg") result=value/1000; if(type=="kg-g") result=value*1000; if(type=="m-ft") result=value/0.3048; if(type=="ft-m") result=value*0.3048; if(type=="km-m") result=value*1000; if(type=="m-km") result=value/1000; if(type=="c-f") result=(value*9/5)+32; if(type=="f-c") result=(value-32)*5/9; document.getElementById("result").innerHTML = "Resultado: " + result.toFixed(3); } </script>
 
 
 <script src="/script.min.js?v=e4002bc3" defer></script>

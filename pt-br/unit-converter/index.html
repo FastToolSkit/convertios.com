@@ -338,58 +338,39 @@ Não exige instalação; as conversões são feitas no navegador, com precisão.
 <!-- SEO BOOST -->
 
 
-<div class="tool-description">
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Converta peso, comprimento e temperatura com fatores exatos</h2>
+<p>Digite um número, escolha uma conversão e veja o resultado com três casas decimais. O cálculo acontece no seu navegador. São dez conversões do dia a dia entre unidades métricas e imperiais.</p>
 
-<h2>O que esta ferramenta faz</h2>
-<p>
-Converta unidades comuns como quilogramas e libras, metros e pés, ou Celsius e Fahrenheit, com resultados confiáveis.
-</p>
+<h2>As conversões e os fatores usados</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Conversão</th><th>Como é calculada</th><th>Conferência rápida</th></tr></thead>
+<tbody>
+<tr><td>Quilogramas ⇄ Libras</td><td>1 lb = 0,45359237 kg exatamente (definição internacional)</td><td>70 kg = 154,324 lb</td></tr>
+<tr><td>Gramas ⇄ Quilogramas</td><td>1 kg = 1.000 g</td><td>250 g = 0,250 kg</td></tr>
+<tr><td>Metros ⇄ Pés</td><td>1 pé = 0,3048 m exatamente</td><td>1,80 m = 5,906 pés</td></tr>
+<tr><td>Quilômetros ⇄ Metros</td><td>1 km = 1.000 m</td><td>5 km = 5.000 m</td></tr>
+<tr><td>Celsius → Fahrenheit</td><td>°F = °C × 9/5 + 32</td><td>37 °C = 98,600 °F</td></tr>
+<tr><td>Fahrenheit → Celsius</td><td>°C = (°F − 32) × 5/9</td><td>350 °F = 176,667 °C</td></tr>
+</tbody></table></div>
+<p>O resultado aparece com ponto decimal (por exemplo, 154.324).</p>
 
-<p>
-Funciona na hora no navegador, sem calculadoras nem programas externos.
-</p>
-
-<h2>Como usar</h2>
+<h2>Evite os erros comuns</h2>
 <ul>
-<li>Digite o valor</li>
-<li>Selecione o tipo de conversão</li>
-<li>Veja o resultado na hora</li>
+<li><strong>Aqui os pés são decimais, não pés e polegadas.</strong> 5,906 pés não são "5 pés e 9 polegadas". Para obter polegadas, multiplique a parte decimal por 12: 0,906 × 12 ≈ 10,9, então 1,80 m é cerca de 5 pés e 11 polegadas.</li>
+<li><strong>Diferenças de temperatura não se convertem como temperaturas.</strong> Uma alta de 10 °C é uma alta de 18 °F, não de 50 °F, porque o +32 só vale para leituras reais.</li>
+<li><strong>Arredonde só no final.</strong> Os resultados aparecem com três casas decimais; se for converter de novo, use o número completo, não um arredondado.</li>
+<li>Valores negativos funcionam para temperatura, por exemplo −40 °C = −40 °F.</li>
 </ul>
 
-<p>
-A conversão acontece em tempo real para você testar vários valores rapidamente.
-</p>
-
-<h2>Evite erros ao converter unidades</h2>
-<p>Confira a unidade de origem e a de destino antes de usar o número em uma receita, um cálculo ou uma especificação. Um número certo com a unidade errada pode dar um resultado errado.</p>
-
-<h2>Por que usar um conversor de unidades?</h2>
-<p>
-Os países usam unidades diferentes. Um conversor permite alternar entre elas sem cálculos manuais, economizando tempo e evitando erros.
-</p>
-
-<p>
-É útil com dados internacionais, viagens e medidas técnicas.
-</p>
-
-<h2>Verificações e limitações</h2>
-<p>O arredondamento importa: mantenha as casas decimais durante os cálculos e arredonde no final. As conversões de temperatura não seguem a mesma regra das de comprimento ou massa.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>Este conversor é gratuito?</strong><br>
-Sim. A ferramenta é totalmente gratuita e não tem custos ocultos.</p>
-
-<p><strong>Exige instalação?</strong><br>
-Não. Funciona direto no navegador.</p>
-
-<p><strong>Os resultados são precisos?</strong><br>
-Sim. Ele usa fórmulas de medida padrão.</p>
-
-<p><strong>Posso usar no celular?</strong><br>
-Sim. Funciona em dispositivos modernos, incluindo celulares e tablets.</p>
-
-</div>
+<h2>Perguntas sobre converter unidades</h2>
+<h3>Por que o fator da libra é 0,45359237?</h3>
+<p>Desde 1959 a libra é definida como exatamente 0,45359237 kg, e o pé como exatamente 0,3048 m. Usar as definições evita os pequenos erros de fatores arredondados como 2,2.</p>
+<h3>Ele converte outras unidades, como milhas ou onças?</h3>
+<p>Ainda não. O conversor cobre as dez conversões da lista.</p>
+<p>Leitura relacionada: <a href="/pt-br/blog/unit-conversion-mistakes/">Erros comuns ao converter unidades e como evitá-los</a></p>
+</section>
 
 
 <!-- MORE TOOLS -->
@@ -431,7 +412,7 @@ Sim. Funciona em dispositivos modernos, incluindo celulares e tablets.</p>
 
 </footer>
 
-<script> function convert(){ let value = parseFloat(document.getElementById("value").value); let type = document.getElementById("conversion").value; if(isNaN(value)){ document.getElementById("result").innerHTML = "Resultado: digite um valor"; return; } let result = 0; if(type=="kg-lb") result=value*2.20462; if(type=="lb-kg") result=value/2.20462; if(type=="g-kg") result=value/1000; if(type=="kg-g") result=value*1000; if(type=="m-ft") result=value*3.28084; if(type=="ft-m") result=value/3.28084; if(type=="km-m") result=value*1000; if(type=="m-km") result=value/1000; if(type=="c-f") result=(value*9/5)+32; if(type=="f-c") result=(value-32)*5/9; document.getElementById("result").innerHTML = "Resultado: " + result.toFixed(3); } </script>
+<script> function convert(){ let value = parseFloat(document.getElementById("value").value); let type = document.getElementById("conversion").value; if(isNaN(value)){ document.getElementById("result").innerHTML = "Resultado: digite um valor"; return; } let result = 0; /* exact definitions: 1 lb = 0.45359237 kg, 1 ft = 0.3048 m */ if(type=="kg-lb") result=value/0.45359237; if(type=="lb-kg") result=value*0.45359237; if(type=="g-kg") result=value/1000; if(type=="kg-g") result=value*1000; if(type=="m-ft") result=value/0.3048; if(type=="ft-m") result=value*0.3048; if(type=="km-m") result=value*1000; if(type=="m-km") result=value/1000; if(type=="c-f") result=(value*9/5)+32; if(type=="f-c") result=(value-32)*5/9; document.getElementById("result").innerHTML = "Resultado: " + result.toFixed(3); } </script>
 
 
 <script src="/script.min.js?v=e4002bc3" defer></script>

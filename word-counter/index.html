@@ -372,59 +372,37 @@ The tool works directly in your browser and updates results instantly as you typ
 <!-- SEO BOOST -->
 
 
-<div class="tool-description">
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Count words, characters, sentences and paragraphs as you type</h2>
+<p>Type or paste text and the four counts update instantly. Counting happens in your browser, so essays, applications and private messages are not sent anywhere.</p>
 
-<h2>What this tool does</h2>
-<p>
-This word counter analyzes your text and provides instant counts for words, characters, sentences, and paragraphs. It helps you understand the structure and length of your content in real time.
-</p>
+<h2>How each number is counted</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Count</th><th>Rule</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Words</td><td>Groups of characters separated by spaces or line breaks. Numbers and hyphenated words count as one word each.</td><td>"well-known 2026 plan" = 3 words</td></tr>
+<tr><td>Characters</td><td>Every character, including spaces and line breaks. An emoji counts as one.</td><td>"Hi 👋" = 4 characters</td></tr>
+<tr><td>Sentences</td><td>Text ending in . ! ? ؟ or …, followed by a space or the end. A decimal point such as 3.5 does not end a sentence.</td><td>"It costs 3.5 dollars. Really?" = 2 sentences</td></tr>
+<tr><td>Paragraphs</td><td>Blocks of text separated by line breaks; empty lines are ignored.</td><td>Two blocks with a blank line between = 2</td></tr>
+</tbody></table></div>
 
-<p>
-The tool is designed for accuracy and speed, making it useful for both short and long pieces of text.
-</p>
-
-<h2>How to use</h2>
+<h2>Why your count may differ from another app</h2>
 <ul>
-<li>Paste or type your text into the input area</li>
-<li>View word and character counts instantly</li>
-<li>Edit your content as needed</li>
-<li>Copy or reuse your updated text</li>
+<li><strong>Abbreviations</strong> such as "e.g. this" are counted as an extra sentence end.</li>
+<li><strong>Languages written without spaces</strong>, such as Chinese or Japanese, are counted as one long word per run of text. Use the character count for them instead.</li>
+<li><strong>Some platforms count differently.</strong> SMS messages fit 160 basic Latin characters, but only 70 when they contain Arabic letters or emoji. Some social networks count web addresses as a fixed length. Leave a small margin below any strict limit.</li>
+<li><strong>Word processors</strong> may ignore footnotes, headers or text in boxes; here only the text you paste is counted.</li>
 </ul>
+<p class="guide-note">Cleaning up text pasted from a PDF first? Use the <a href="/text-formatter/">Text Formatter</a> to remove extra spaces, then paste the result here.</p>
 
-<p>
-All updates happen in real time, allowing you to monitor changes as you work.
-</p>
-
-<h2>Interpreting your text counts</h2>
-<p>Word and character counts help you compare a draft with a publishing or assignment limit. Check whether the limit includes spaces or excludes headings before deciding how much to shorten.</p>
-
-<h2>Why use a word counter?</h2>
-<p>
-Many platforms and tasks require specific word or character limits. A word counter helps you stay within those limits and ensures your content meets requirements for assignments, articles, or SEO guidelines.
-</p>
-
-<p>
-It also improves writing efficiency by giving you instant feedback on text length and structure.
-</p>
-
-<h2>Checks and limitations</h2>
-<p>A count cannot assess clarity, citations or grammar. Read the text again after cutting words, especially if you removed transitions or examples.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>Is this word counter free?</strong><br>
-Yes, the tool is completely free with no hidden costs.</p>
-
-<p><strong>Does it store my text?</strong><br>
-No, all processing happens locally in your browser and no data is stored.</p>
-
-<p><strong>Is it real-time?</strong><br>
-Yes, the counts update instantly as you type or paste text.</p>
-
-<p><strong>Can I use it on mobile?</strong><br>
-Yes, the tool works on all modern devices including smartphones and tablets.</p>
-
-</div>
+<h2>Questions about counting words</h2>
+<h3>Are spaces included in the character count?</h3>
+<p>Yes. Spaces and line breaks are characters, which matches how most forms with a character limit count.</p>
+<h3>Is my text saved?</h3>
+<p>No. It stays in the box until you clear it or close the page.</p>
+<p>Related reading: <a href="/blog/word-and-character-limits/">Word and character limits: how they are counted and how to fit them</a></p>
+</section>
 
 
 <!-- MORE TOOLS -->
@@ -476,10 +454,11 @@ function countWords(){
 
 let text = textInput.value;
 
-let characters = text.length;
+let characters = Array.from(text).length; // count emoji and other astral characters once
 let words = text.trim().split(/\s+/).filter(Boolean).length;
-let sentences = text.split(/[.!?]+/).filter(Boolean).length;
-let paragraphs = text.split(/\n+/).filter(Boolean).length;
+// Sentence ends: . ! ? and the Arabic ؟ or an ellipsis, followed by a space or the end; "3.5" is not a sentence end.
+let sentences = text.split(/[.!?؟…]+(?=\s|$)/).filter(function(s){return s.trim()}).length;
+let paragraphs = text.split(/\n+/).filter(function(p){return p.trim()}).length;
 
 document.getElementById("words").innerText = words;
 document.getElementById("characters").innerText = characters;

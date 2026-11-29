@@ -338,58 +338,38 @@ No installation is required — all conversions happen directly in your browser,
 <!-- SEO BOOST -->
 
 
-<div class="tool-description">
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Convert weight, length and temperature with exact factors</h2>
+<p>Enter a number, choose a conversion and get the result to three decimal places. The calculation runs in your browser. It covers ten everyday conversions between metric and imperial units.</p>
 
-<h2>What this tool does</h2>
-<p>
-This unit converter allows you to convert between common measurement units such as kilograms and pounds, meters and feet, and temperature values like Celsius and Fahrenheit. It is designed to provide quick and reliable results for everyday use.
-</p>
+<h2>The conversions and the factors behind them</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Conversion</th><th>How it is calculated</th><th>Quick check</th></tr></thead>
+<tbody>
+<tr><td>Kilograms ⇄ Pounds</td><td>1 lb = 0.45359237 kg exactly (international definition)</td><td>70 kg = 154.324 lb</td></tr>
+<tr><td>Grams ⇄ Kilograms</td><td>1 kg = 1,000 g</td><td>250 g = 0.250 kg</td></tr>
+<tr><td>Meters ⇄ Feet</td><td>1 ft = 0.3048 m exactly</td><td>1.80 m = 5.906 ft</td></tr>
+<tr><td>Kilometers ⇄ Meters</td><td>1 km = 1,000 m</td><td>5 km = 5,000 m</td></tr>
+<tr><td>Celsius → Fahrenheit</td><td>°F = °C × 9/5 + 32</td><td>37 °C = 98.600 °F</td></tr>
+<tr><td>Fahrenheit → Celsius</td><td>°C = (°F − 32) × 5/9</td><td>350 °F = 176.667 °C</td></tr>
+</tbody></table></div>
 
-<p>
-The tool works instantly in your browser, making it easy to perform conversions without using calculators or external software.
-</p>
-
-<h2>How to use</h2>
+<h2>Avoid the common mistakes</h2>
 <ul>
-<li>Enter the value you want to convert</li>
-<li>Select the type of conversion (weight, length, or temperature)</li>
-<li>View the converted result instantly</li>
+<li><strong>Feet are decimal here, not feet and inches.</strong> 5.906 ft is not "5 feet 9 inches". To get inches, multiply the decimal part by 12: 0.906 × 12 ≈ 10.9, so 1.80 m is about 5 ft 11 in.</li>
+<li><strong>Temperature differences are not converted like temperatures.</strong> A rise of 10 °C is a rise of 18 °F, not 50 °F, because the +32 only applies to actual readings.</li>
+<li><strong>Round only at the end.</strong> Results are shown to three decimals; if you convert again, use the full number instead of a rounded one.</li>
+<li>Negative values work for temperature, for example −40 °C = −40 °F.</li>
 </ul>
 
-<p>
-The conversion happens in real time, allowing you to test multiple values quickly.
-</p>
-
-<h2>Avoid common conversion mistakes</h2>
-<p>Check both the source unit and the requested destination before using the result in a recipe, calculation or specification. A correct number in the wrong unit can be a serious error.</p>
-
-<h2>Why use a unit converter?</h2>
-<p>
-Different countries and systems use different measurement units, which can make calculations confusing. A unit converter helps you quickly switch between units without manual calculations, saving time and reducing errors.
-</p>
-
-<p>
-It is especially useful when working with international data, travel information, or technical measurements.
-</p>
-
-<h2>Checks and limitations</h2>
-<p>Rounding can matter: retain extra decimal places for intermediate calculations and round only at the final step. Temperature conversions differ from ordinary length or mass scaling.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>Is this unit converter free?</strong><br>
-Yes, the tool is completely free with no hidden costs.</p>
-
-<p><strong>Does it require installation?</strong><br>
-No, it works directly in your browser.</p>
-
-<p><strong>Are the results accurate?</strong><br>
-Yes, the tool provides accurate conversions based on standard measurement formulas.</p>
-
-<p><strong>Can I use it on mobile?</strong><br>
-Yes, the tool works on all modern devices including smartphones and tablets.</p>
-
-</div>
+<h2>Questions about converting units</h2>
+<h3>Why is the pound factor 0.45359237?</h3>
+<p>Since 1959 the pound has been defined as exactly 0.45359237 kg, and the foot as exactly 0.3048 m. Using the definitions avoids the small errors of rounded factors like 2.2.</p>
+<h3>Can it convert other units, such as miles or ounces?</h3>
+<p>Not yet. The converter covers the ten conversions in the list.</p>
+<p>Related reading: <a href="/blog/unit-conversion-mistakes/">Common unit conversion mistakes and how to avoid them</a></p>
+</section>
 
 
 <!-- MORE TOOLS -->
@@ -431,7 +411,7 @@ Yes, the tool works on all modern devices including smartphones and tablets.</p>
 
 </footer>
 
-<script> function convert(){ let value = parseFloat(document.getElementById("value").value); let type = document.getElementById("conversion").value; if(isNaN(value)){ document.getElementById("result").innerHTML = "Result: Enter a value"; return; } let result = 0; if(type=="kg-lb") result=value*2.20462; if(type=="lb-kg") result=value/2.20462; if(type=="g-kg") result=value/1000; if(type=="kg-g") result=value*1000; if(type=="m-ft") result=value*3.28084; if(type=="ft-m") result=value/3.28084; if(type=="km-m") result=value*1000; if(type=="m-km") result=value/1000; if(type=="c-f") result=(value*9/5)+32; if(type=="f-c") result=(value-32)*5/9; document.getElementById("result").innerHTML = "Result: " + result.toFixed(3); } </script>
+<script> function convert(){ let value = parseFloat(document.getElementById("value").value); let type = document.getElementById("conversion").value; if(isNaN(value)){ document.getElementById("result").innerHTML = "Result: Enter a value"; return; } let result = 0; /* exact definitions: 1 lb = 0.45359237 kg, 1 ft = 0.3048 m */ if(type=="kg-lb") result=value/0.45359237; if(type=="lb-kg") result=value*0.45359237; if(type=="g-kg") result=value/1000; if(type=="kg-g") result=value*1000; if(type=="m-ft") result=value/0.3048; if(type=="ft-m") result=value*0.3048; if(type=="km-m") result=value*1000; if(type=="m-km") result=value/1000; if(type=="c-f") result=(value*9/5)+32; if(type=="f-c") result=(value-32)*5/9; document.getElementById("result").innerHTML = "Result: " + result.toFixed(3); } </script>
 
 
 <script src="/script.min.js?v=e4002bc3" defer></script>

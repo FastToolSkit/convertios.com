@@ -372,59 +372,37 @@ Funciona en el navegador y actualiza los resultados mientras escribes o pegas te
 <!-- SEO BOOST -->
 
 
-<div class="tool-description">
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Cuenta palabras, caracteres, frases y párrafos mientras escribes</h2>
+<p>Escribe o pega un texto y los cuatro recuentos se actualizan al instante. El recuento se hace en tu navegador, así que redacciones, solicitudes y mensajes privados no se envían a ningún sitio.</p>
 
-<h2>Qué hace esta herramienta</h2>
-<p>
-Analiza el texto y muestra recuentos instantáneos para entender su estructura y longitud.
-</p>
+<h2>Cómo se cuenta cada número</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Recuento</th><th>Regla</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><td>Palabras</td><td>Grupos de caracteres separados por espacios o saltos de línea. Los números y las palabras con guion cuentan como una palabra cada uno.</td><td>"plan anti-crisis 2026" = 3 palabras</td></tr>
+<tr><td>Caracteres</td><td>Todos los caracteres, incluidos espacios y saltos de línea. Un emoji cuenta como uno.</td><td>"Hola 👋" = 6 caracteres</td></tr>
+<tr><td>Frases</td><td>Texto que termina en . ! ? ؟ o …, seguido de un espacio o del final. Un punto decimal como 3.5 no termina una frase.</td><td>"Cuesta 3.5 dólares. ¿En serio?" = 2 frases</td></tr>
+<tr><td>Párrafos</td><td>Bloques de texto separados por saltos de línea; las líneas vacías no cuentan.</td><td>Dos bloques con una línea en blanco entre ellos = 2</td></tr>
+</tbody></table></div>
 
-<p>
-Está diseñada para ofrecer precisión y rapidez con textos cortos o largos.
-</p>
-
-<h2>Cómo usarla</h2>
+<h2>Por qué tu recuento puede no coincidir con otra aplicación</h2>
 <ul>
-<li>Pega o escribe texto en el área</li>
-<li>Consulta los recuentos al instante</li>
-<li>Edita el contenido como necesites</li>
-<li>Copia o reutiliza el texto</li>
+<li><strong>Las abreviaturas</strong> como "p. ej. esto" se cuentan como un final de frase más.</li>
+<li><strong>Los idiomas que se escriben sin espacios</strong>, como el chino o el japonés, se cuentan como una palabra larga por bloque de texto. Para ellos, usa el recuento de caracteres.</li>
+<li><strong>Algunas plataformas cuentan distinto.</strong> Un SMS admite 160 caracteres latinos básicos, pero solo 70 si contiene letras árabes o emojis. Algunas redes sociales cuentan las direcciones web con una longitud fija. Deja un pequeño margen por debajo de cualquier límite estricto.</li>
+<li><strong>Los procesadores de texto</strong> pueden omitir notas al pie, encabezados o texto en cuadros; aquí solo se cuenta el texto que pegas.</li>
 </ul>
+<p class="guide-note">¿Vas a limpiar antes un texto pegado de un PDF? Usa el <a href="/es/text-formatter/">Formateador de texto</a> para eliminar espacios extra y pega aquí el resultado.</p>
 
-<p>
-Todas las actualizaciones aparecen en tiempo real mientras trabajas.
-</p>
-
-<h2>Cómo interpretar los recuentos</h2>
-<p>Contar palabras y caracteres ayuda a comprobar límites de extensión en publicaciones y tareas. Revisa si el límite incluye espacios o títulos antes de recortar el texto.</p>
-
-<h2>¿Por qué usar un contador de palabras?</h2>
-<p>
-Muchas plataformas exigen límites de palabras o caracteres. El contador ayuda a cumplirlos en tareas, artículos y contenido SEO.
-</p>
-
-<p>
-Mejora la escritura con información inmediata sobre longitud y estructura.
-</p>
-
-<h2>Comprobaciones y limitaciones</h2>
-<p>El recuento no evalúa la claridad, la gramática ni las fuentes. Vuelve a leer el borrador después de acortarlo, especialmente si eliminaste ejemplos o conectores.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>¿Este contador es gratuito?</strong><br>
-Sí. La herramienta es totalmente gratuita y no tiene costes ocultos.</p>
-
-<p><strong>¿Almacena mi texto?</strong><br>
-No. Todo se procesa localmente y no se almacenan datos.</p>
-
-<p><strong>¿Funciona en tiempo real?</strong><br>
-Sí. Los recuentos se actualizan al escribir o pegar texto.</p>
-
-<p><strong>¿Puedo usarlo en el móvil?</strong><br>
-Sí. Funciona en dispositivos modernos, incluidos teléfonos y tabletas.</p>
-
-</div>
+<h2>Preguntas sobre contar palabras</h2>
+<h3>¿Los espacios cuentan como caracteres?</h3>
+<p>Sí. Los espacios y saltos de línea son caracteres, igual que en la mayoría de formularios con límite de caracteres.</p>
+<h3>¿Se guarda mi texto?</h3>
+<p>No. Se queda en el cuadro hasta que lo borres o cierres la página.</p>
+<p>Lectura relacionada: <a href="/es/blog/word-and-character-limits/">Límites de palabras y caracteres: cómo se cuentan y cómo ajustarse</a></p>
+</section>
 
 
 <!-- MORE TOOLS -->
@@ -476,10 +454,11 @@ function countWords(){
 
 let text = textInput.value;
 
-let characters = text.length;
+let characters = Array.from(text).length; // count emoji and other astral characters once
 let words = text.trim().split(/\s+/).filter(Boolean).length;
-let sentences = text.split(/[.!?]+/).filter(Boolean).length;
-let paragraphs = text.split(/\n+/).filter(Boolean).length;
+// Sentence ends: . ! ? and the Arabic ؟ or an ellipsis, followed by a space or the end; "3.5" is not a sentence end.
+let sentences = text.split(/[.!?؟…]+(?=\s|$)/).filter(function(s){return s.trim()}).length;
+let paragraphs = text.split(/\n+/).filter(function(p){return p.trim()}).length;
 
 document.getElementById("words").innerText = words;
 document.getElementById("characters").innerText = characters;
