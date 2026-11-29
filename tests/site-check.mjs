@@ -258,7 +258,10 @@ for (const p of pages) {
   if (/fasttools/i.test(s)) fail('branding', p, 'old FastTools reference');
   if (/temporary-tool-notice|being improved|coming soon|lorem ipsum/i.test(s)) fail('unfinished', p, 'unfinished-looking notice');
   if ((s.match(/adsbygoogle\.js/g) || []).length > 1) fail('adsense', p, 'duplicate AdSense script');
-  if (!robots(s).includes('noindex') && !/adsbygoogle\.js\?client=ca-pub-8386549343296072/.test(s)) fail('adsense', p, 'AdSense script missing');
+  // Blog listing, category and pagination pages are navigation screens: AdSense policy excludes ads there.
+  const isListing = /(^|\/)blog\/(index\.html$|page\/|category\/)/.test(p.replace(/\\/g, '/'));
+  if (isListing && /adsbygoogle\.js/.test(s)) fail('adsense', p, 'AdSense script on a navigation-only listing page');
+  if (!isListing && !robots(s).includes('noindex') && !/adsbygoogle\.js\?client=ca-pub-8386549343296072/.test(s)) fail('adsense', p, 'AdSense script missing');
   for (const img of s.match(/<img\b[^>]*>/g) || []) if (!/\balt="/.test(img)) fail('a11y', p, `img without alt ${img.slice(0, 60)}`);
   // inline handlers must call functions that exist somewhere on the page or in its scripts
   const scripts = [...s.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n')

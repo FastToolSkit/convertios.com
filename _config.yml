@@ -21,6 +21,7 @@ exclude:
   - content
   - _preview
   - tool-template
+  - design-preview
   - README.md
   - BACKEND.md
   - convertios-website-report.md
