@@ -216,12 +216,17 @@ def update_hub(lang, hub, groups):
         card = re.search(r'<a\b(?=[^>]*class="(tool-card|tool-link)")(?=[^>]*href="/'+PREFIX[lang]+anchor+r'/")[^>]*>.*?</a>',text,re.S)
         if not card:
             raise ValueError((rel,anchor))
+        # Keep ids that other pages link to (for example #video-tools) on cards this block regenerates.
+        old_block = re.search(re.escape(start)+r'(.*?)'+re.escape(end), text, re.S)
+        kept_ids = dict((m[2], m[1]) for m in re.finditer(r'<a id="([^"]+)" href="([^"]+)"', old_block[1])) if old_block else {}
         items = []
         for tool in tools:
             copy = tool["copy"][lang]
             tag = "h3" if card[1] == "tool-card" else "h2"
             icon = f'<div class="tool-icon-wrap" aria-hidden="true">{tool["ext"].upper()}</div>' if tag == "h3" else ""
-            items.append(f'<a href="/{PREFIX[lang]}{tool["slug"]}/" class="{card[1]}">{icon}<{tag}>{escape(copy["title"])}</{tag}><p>{escape(copy["description"])}</p></a>')
+            href = f'/{PREFIX[lang]}{tool["slug"]}/'
+            id_attr = f'id="{kept_ids[href]}" ' if href in kept_ids else ''
+            items.append(f'<a {id_attr}href="{href}" class="{card[1]}">{icon}<{tag}>{escape(copy["title"])}</{tag}><p>{escape(copy["description"])}</p></a>')
         block = start+'\n'+'\n'.join(items)+'\n'+end
         if start in text:
             text = re.sub(re.escape(start)+r'.*?'+re.escape(end),lambda _:block,text,flags=re.S)
