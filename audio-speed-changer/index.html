@@ -338,76 +338,47 @@ Speed up or slow down audio files instantly. Adjust playback speed and export yo
 
 
 <!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Speed up or slow down a recording</h2>
+<p>Choose a speed between 0.5× and 2× in steps of 0.1, listen to the preview and download the result as an MP3. Everything happens in your browser, so the recording is not uploaded.</p>
 
-<div class="seo-content">
+<h2>Speed changes the pitch too</h2>
+<p>This tool works like playing a tape faster or slower: the speed and the pitch move together. Faster audio sounds higher and slower audio sounds deeper. The preview behaves exactly like the downloaded file, so what you hear is what you get.</p>
+<div class="guide-table"><table>
+<thead><tr><th>Speed</th><th>A 10-minute recording becomes</th><th>How it sounds</th></tr></thead>
+<tbody>
+<tr><td>0.5×</td><td>20 minutes</td><td>One octave lower, very deep</td></tr>
+<tr><td>0.8×</td><td>12 min 30 s</td><td>Noticeably deeper</td></tr>
+<tr><td>1.2×</td><td>8 min 20 s</td><td>Slightly higher; voices still natural for most uses</td></tr>
+<tr><td>1.5×</td><td>6 min 40 s</td><td>Clearly higher</td></tr>
+<tr><td>2×</td><td>5 minutes</td><td>One octave higher</td></tr>
+</tbody></table></div>
+<p>If you need faster speech at its natural pitch, for example to listen to a lecture quickly, use the speed setting in your media player instead: most players keep the pitch while changing speed.</p>
 
-<h2>Free Audio Speed Changer Online</h2>
-
-<p>
-Convertios provides a powerful and easy-to-use audio speed changer that lets you adjust the playback speed of your audio files directly in your browser. Whether you want to speed up audio for quick listening or slow it down for better understanding, this tool gives you full control without needing any software installation.
-</p>
-
-<p>
-All processing happens locally on your device, ensuring fast performance and complete privacy. Your files are never uploaded, making this tool secure and ideal for personal or professional use.
-</p>
-
-</div>
-
-<!-- SEO BOOST -->
-
-<div class="tool-description">
-
-<h2>What this tool does</h2>
-<p>
-This audio speed changer allows you to increase or decrease the speed of your audio files with precision. You can slow down audio for detailed listening or speed it up to save time while maintaining clarity and quality. It supports common audio formats and works seamlessly across all modern browsers.
-</p>
-
-<p>
-The tool is designed for smooth playback adjustments, making it perfect for learning, editing, and content consumption.
-</p>
-
-<h2>How to use</h2>
+<h2>Good uses</h2>
 <ul>
-<li>Upload or drag and drop your audio file into the tool</li>
-<li>Use the speed slider to increase or decrease playback speed</li>
-<li>Preview the audio in real time to hear changes instantly</li>
-<li>Export and download your modified audio file</li>
+<li>Slowing a song or riff a little to learn it, accepting a lower key.</li>
+<li>Making a short clip fit a set length for a video or presentation.</li>
+<li>Creative effects: deeper or higher voices, slowed-down music.</li>
 </ul>
 
-<p>
-The entire process is simple, fast, and works directly in your browser without any additional setup.
-</p>
+<h2>What you get</h2>
+<ul>
+<li>An MP3 at 192 kbps named speed_changed.mp3, stereo if the original is stereo.</li>
+<li>Input can be any audio your browser can play (MP3, WAV, OGG, M4A and others). One file at a time.</li>
+<li>Title, artist and cover art are not copied into the new file.</li>
+<li>Long recordings are decoded entirely in memory and can fail on phones. Trim them first with the <a href="/mp3-cutter/">MP3 Cutter</a>.</li>
+</ul>
 
-<h2>Choosing a playback speed</h2>
-<p>Slower playback can help with transcription or language practice; faster playback can make long recordings easier to review. Choose a moderate adjustment first and listen for distortion before downloading.</p>
+<h2>Questions about changing audio speed</h2>
+<h3>Can I keep the original pitch?</h3>
+<p>Not with this tool. It resamples the audio, which always moves the pitch with the speed.</p>
+<h3>Why does the MP3 encoder need an internet connection?</h3>
+<p>The MP3 encoder is loaded from a public code library when the page opens. Your audio itself is never sent anywhere.</p>
+<p>Related reading: <a href="/blog/change-audio-speed/">Changing audio speed: what happens to pitch and when it matters</a></p>
+</section>
 
-<h2>Why adjust audio speed?</h2>
-<p>
-Adjusting audio speed can be useful in many situations. Slowing down audio helps when learning languages, transcribing recordings, or analyzing music. Speeding up audio is useful for quickly reviewing lectures, podcasts, or long recordings without losing important information.
-</p>
 
-<p>
-This flexibility makes the tool valuable for students, professionals, and content creators who need efficient control over audio playback.
-</p>
-
-<h2>Checks and limitations</h2>
-<p>Changing speed may affect how natural speech and music sound. Keep the original recording if exact timing or pitch matters for your project.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>Is this audio speed changer free?</strong><br>
-Yes, the tool is completely free with no hidden costs or subscriptions.</p>
-
-<p><strong>Are my files uploaded to a server?</strong><br>
-No, all processing is done locally in your browser, ensuring your files remain private.</p>
-
-<p><strong>Will changing speed affect audio quality?</strong><br>
-The tool is optimized to maintain clarity, but extreme speed changes may slightly affect audio quality.</p>
-
-<p><strong>Can I preview changes before downloading?</strong><br>
-Yes, you can listen to the audio in real time before exporting the final file.</p>
-
-</div>
 <section class="more-tools" aria-labelledby="more-tools-heading">
   <h2 id="more-tools-heading">Explore more tools</h2>
   <div class="more-tools-grid">
@@ -452,6 +423,11 @@ const audioFile = document.getElementById("audioFile")
 const preview = document.getElementById("audioPreview")
 const slider = document.getElementById("speedSlider")
 const speedValue = document.getElementById("speedValue")
+
+// The exported MP3 is resampled, so pitch moves with speed. Make the preview behave the same way.
+preview.preservesPitch = false
+preview.mozPreservesPitch = false
+preview.webkitPreservesPitch = false
 
 slider.addEventListener("input",function(){
 speedValue.innerText = slider.value + "x"
