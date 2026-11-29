@@ -379,76 +379,62 @@ Convertir a Word
 
 
 <!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Convierte un PDF en un Word que puedas editar</h2>
+<p>Un contrato que hay que corregir, un currículum guardado solo en PDF, un informe del que necesitas reutilizar unos párrafos: en todos estos casos el PDF es cómodo para leer, pero no para cambiar. Esta herramienta reconstruye el PDF como un documento Word (DOCX) con párrafos, tablas e imágenes que puedes modificar. El archivo se procesa en el servidor de Convertios con el motor de código abierto pdf2docx y se elimina al terminar la solicitud.</p>
+<p>El resultado depende sobre todo de cómo se creó el PDF, así que merece la pena comprobarlo antes de subirlo.</p>
 
-<div class="seo-content">
+<h2>Antes de subirlo: ¿qué tipo de PDF tienes?</h2>
+<p>Abre el PDF e intenta seleccionar una sola palabra, o busca con Ctrl+F (Cmd+F en Mac) una palabra que veas en la página. Si la palabra se marca o aparece en la búsqueda, el PDF tiene texto real. Si se selecciona la página entera como un bloque, es una imagen.</p>
+<div class="guide-table"><table>
+<thead><tr><th>Tipo de PDF</th><th>Qué obtendrás en Word</th><th>Qué hacer</th></tr></thead>
+<tbody>
+<tr><td>Exportado desde Word, Google Docs u otro programa (el texto se puede seleccionar)</td><td>Texto editable, con tablas e imágenes en su sitio en la mayoría de los casos</td><td>Conviértelo directamente</td></tr>
+<tr><td>Escaneado o hecho con fotos del móvil</td><td>Un Word con las páginas como imágenes: se ve bien, pero no puedes cambiar las palabras</td><td>Esta herramienta no hace OCR. Usa <a href="/es/searchable-pdf-ocr/">Crear PDF buscable con OCR</a> y después extrae el texto con <a href="/es/pdf-to-text/">PDF a texto</a></td></tr>
+<tr><td>Mixto (páginas de texto y alguna página escaneada, como una hoja firmada)</td><td>Texto editable en unas páginas e imágenes en otras</td><td>Si solo necesitas editar algunas páginas, sepáralas antes con <a href="/es/split-pdf/">Dividir PDF</a></td></tr>
+<tr><td>Pide una contraseña para abrirse</td><td>La conversión no se completa</td><td>Si tienes derecho a hacerlo, quita la contraseña en el programa que creó el archivo y vuelve a intentarlo</td></tr>
+</tbody></table></div>
 
-<h2>Convertidor gratuito de PDF a Word</h2>
-
-<p>
-Convertios convierte documentos PDF en archivos Word (DOCX) editables, normalmente en unos segundos. Edita texto, actualiza documentos o reutiliza contenido de forma sencilla y eficiente.
-</p>
-
-<p>
-La herramienta envía el archivo al backend propio de Convertios, lo procesa en el servidor y lo elimina justo después de convertirlo.
-</p>
-
-</div>
-
-<!-- SEO BOOST -->
-
-<div class="tool-description">
-
-<h2>Qué hace esta herramienta</h2>
-<p>
-Este convertidor transforma archivos PDF en documentos Word editables y conserva, en la medida de lo posible, el diseño, el texto y el formato originales.
-</p>
-
-<p>
-La herramienta sube el PDF al backend propio de Convertios, lo convierte en el servidor con pdf2docx y devuelve el DOCX para descargar.
-</p>
-
-<h2>Cómo usarla</h2>
+<h2>Qué se conserva y qué conviene revisar</h2>
+<p>Un PDF guarda la posición exacta de cada letra en una página fija; Word organiza el texto en párrafos que se recolocan al editar. El conversor tiene que deducir esa estructura, y en algunos elementos acierta menos:</p>
 <ul>
-<li>Sube o arrastra tu archivo PDF</li>
-<li>Haz clic en el botón Convertir para comenzar</li>
-<li>Espera unos segundos hasta que termine la conversión</li>
-<li>Descarga tu archivo Word (DOCX) editable</li>
+<li><strong>Tablas:</strong> las que tienen bordes visibles se reconocen mejor que las alineadas solo con espacios, que pueden llegar como texto suelto.</li>
+<li><strong>Columnas:</strong> en folletos, revistas o artículos a dos columnas, revisa que el orden de lectura siga siendo el correcto.</li>
+<li><strong>Encabezados y pies de página:</strong> pueden aparecer como texto normal en cada página, no como encabezado de Word. Si vas a añadir páginas, conviene rehacerlos.</li>
+<li><strong>Fuentes:</strong> si tu dispositivo no tiene la fuente del PDF, Word la sustituye y el texto puede ocupar más o menos espacio.</li>
+<li><strong>Formularios, comentarios y firmas digitales:</strong> no se convierten en campos ni en firmas de Word. Una firma digital deja de ser válida en cuanto editas el documento.</li>
+<li><strong>Diagramas y gráficos:</strong> pueden llegar como imagen o perder algún elemento.</li>
 </ul>
 
-<p>
-El proceso es rápido y funciona correctamente en dispositivos modernos.
-</p>
+<h2>Límites y tiempos</h2>
+<ul>
+<li>Se convierte un PDF cada vez, de hasta 25 MB.</li>
+<li>Cada conversión tiene hasta 2 minutos de procesamiento. Un documento largo con muchas imágenes puede no terminar a tiempo: divídelo con <a href="/es/split-pdf/">Dividir PDF</a> y convierte solo las páginas que necesitas.</li>
+<li>Si el servidor llevaba un rato sin uso, la primera conversión tarda más mientras se activa. Si está ocupado con otras conversiones, verás un aviso para reintentarlo al cabo de un momento.</li>
+<li>Si conviertes muchos archivos seguidos, puede que tengas que esperar unos minutos antes de continuar.</li>
+</ul>
 
-<h2>Qué esperar del archivo Word</h2>
-<p>Los PDF con texto seleccionable suelen convertirse mejor que los documentos escaneados. El archivo se envía al servidor de Convertios para crear un DOCX con pdf2docx; no se realiza reconocimiento OCR. Si no puedes seleccionar el texto del PDF original, probablemente quedará como imagen en Word.</p>
+<h2>Después de descargar el DOCX</h2>
+<ul>
+<li>Compara con el original los números, fechas, nombres e importes: son lo primero que hay que revisar en contratos y facturas.</li>
+<li>Activa en Word la opción de mostrar marcas de formato (¶). Así verás si el espaciado se ha rehecho con tabulaciones o saltos de línea que se descolocan al escribir.</li>
+<li>Si solo necesitas el texto para pegarlo en otro sitio, <a href="/es/pdf-to-text/">PDF a texto</a> te da un archivo TXT limpio, sin diseño que arreglar.</li>
+<li>Si el destinatario no tiene que editar nada, envíale el PDF final exportado desde Word, no el DOCX.</li>
+</ul>
+<p class="guide-note">¿Necesitas cambiar páginas y no palabras, por ejemplo quitar un anexo o enderezar una hoja? Hazlo directamente en el PDF con <a href="/es/split-pdf/">Dividir PDF</a> o <a href="/es/rotate-pdf/">Rotar PDF</a> y el diseño quedará exactamente igual.</p>
 
-<h2>¿Por qué convertir PDF a Word?</h2>
-<p>
-Los PDF están pensados para visualizar y compartir, pero no siempre son fáciles de editar. Convertirlos a Word permite modificar texto, actualizar contenido y reutilizar información.
-</p>
+<h2>Preguntas sobre PDF a Word</h2>
+<h3>¿Por qué mi archivo Word solo contiene imágenes?</h3>
+<p>Porque el PDF era un escaneo o una foto: no tenía texto que convertir, solo imágenes de las páginas. Aplica primero OCR con <a href="/es/searchable-pdf-ocr/">Crear PDF buscable con OCR</a> y revisa el texto reconocido, sobre todo cifras y nombres.</p>
+<h3>¿Qué pasa con mi archivo?</h3>
+<p>Se sube al servidor de Convertios, se convierte allí con pdf2docx y se elimina al terminar la solicitud. No se envía a servicios de terceros.</p>
+<h3>¿Puedo abrir el DOCX en Google Docs o LibreOffice?</h3>
+<p>Sí. DOCX es un formato estándar, aunque cada programa puede mostrar el diseño con pequeñas diferencias. Si el aspecto exacto importa, revísalo en el programa que vaya a usar el destinatario.</p>
+<h3>¿Puedo convertir varios PDF a la vez?</h3>
+<p>No, se convierte un archivo por vez. Si necesitas un único documento con varios PDF, combínalos antes con <a href="/es/merge-pdf/">Unir PDF</a>, teniendo en cuenta el límite de 25 MB.</p>
+<p>Lectura relacionada: <a href="/es/blog/convert-pdf-to-word-keep-formatting/">Cómo convertir PDF a Word sin perder el formato</a> · <a href="/es/blog/scanned-pdf-to-word/">Por qué un PDF escaneado no queda editable al convertirlo</a></p>
+</section>
 
-<p>
-Resulta especialmente útil para informes, contratos, tareas y documentos que requieren cambios.
-</p>
-
-<h2>Comprobaciones y limitaciones</h2>
-<p>Revisa las tablas, las columnas y las fuentes poco habituales después de descargarlo: el diseño puede variar. El límite de entrada es de 25 MB y el procesamiento puede tardar más cuando el servidor se reactiva.</p>
-
-<h2>FAQ</h2>
-
-<p><strong>¿Este convertidor de PDF a Word es gratuito?</strong><br>
-Sí. La herramienta es totalmente gratuita y no tiene costes ocultos.</p>
-
-<p><strong>¿Se suben mis archivos?</strong><br>
-La herramienta sube el PDF al backend propio de Convertios y elimina el archivo temporal inmediatamente después de procesarlo.</p>
-
-<p><strong>¿Se conservará el formato?</strong><br>
-La herramienta intenta conservar el diseño y el formato, aunque el resultado puede variar según el PDF original.</p>
-
-<p><strong>¿Puedo usarlo en el móvil?</strong><br>
-Sí. Funciona en dispositivos, incluidos teléfonos y tabletas.</p>
-
-</div>
 
 <!-- MORE TOOLS -->
 
