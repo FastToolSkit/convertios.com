@@ -547,8 +547,14 @@ def head_meta(lang, title, description, canonical, alternates, og_type, image, s
     ]
 
 
-def page_html(lang, title, description, canonical, alternates, og_type, image, schema_nodes, main, robots="index, follow", blog_current=True, image_alt=""):
+ADSENSE_TAG_RE = re.compile(r'[ \t]*<script async src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js[^"]*"[^>]*></script>\n?')
+
+
+def page_html(lang, title, description, canonical, alternates, og_type, image, schema_nodes, main, robots="index, follow", blog_current=True, image_alt="", ads=True):
     template = shell(lang)
+    if not ads:
+        # Listing, category and pagination pages are navigation screens; AdSense policy excludes ads there.
+        template = ADSENSE_TAG_RE.sub("", template)
     first, rest = head_meta(lang, title, description, canonical, alternates, og_type, image, schema_nodes, robots, image_alt)
     # Shell order: title/meta/canonical/alternates, the shell's stylesheet and icon links, then Open Graph and JSON-LD.
     page = template.replace("{{HEAD_META}}", first, 1).replace("{{HEAD_SOCIAL}}", "\n".join(rest), 1).replace("{{MAIN}}", main, 1)
@@ -873,7 +879,7 @@ def listing_page(lang, topics_page, n, total, counts, category=None) -> str:
     nodes = [{"@type": "CollectionPage", "name": title, "headline": title, "description": desc, "url": canonical,
               "inLanguage": HREFLANG[lang], "publisher": publisher(), "mainEntity": item_list}, breadcrumb_node(crumbs_items)]
     return page_html(lang, title, desc, canonical, alternates, "website", og_image(items[0]) if items else f"{BASE}/favicon-96x96.png", nodes, main,
-                     image_alt=items[0].versions[lang].cover_alt if items else "Convertios")
+                     image_alt=items[0].versions[lang].cover_alt if items else "Convertios", ads=False)
 
 
 @dataclass
