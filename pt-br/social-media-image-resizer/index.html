@@ -98,7 +98,7 @@ gtag('config', 'G-0CH8NE5WDH');
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8386549343296072" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-8386549343296072">
-<script src="/js/tool-ui.js?v=2a6e222e" defer></script>
+<script src="/js/tool-ui.js?v=0acbad0d" defer></script>
 <link rel="stylesheet" href="/neon-home.css?v=1a686221">
 </head>
 <body class="neon-site-header">
@@ -256,27 +256,43 @@ gtag('config', 'G-0CH8NE5WDH');
 </section>
 
 
-<section class="tool-description">
-<h2>Como usar</h2>
-<ol>
-<li>Envie uma imagem arrastando-a para a área de envio ou selecionando um arquivo.</li>
-<li>Abra os grupos de plataformas e selecione um ou vários tamanhos.</li>
-<li>Veja a prévia da imagem e confirme as dimensões escolhidas.</li>
-<li>Use <strong>Baixar seleção (individual)</strong> para um tamanho ou <strong>Baixar seleção (ZIP)</strong> para vários tamanhos.</li>
-<li>Salve as imagens redimensionadas e publique nas suas redes.</li>
-</ol>
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Uma imagem, todos os tamanhos para redes sociais</h2>
+<p>Envie uma imagem JPG, PNG, WEBP, GIF ou BMP, marque os tamanhos de que precisa para Instagram, Facebook, YouTube, X, LinkedIn, TikTok ou Snapchat e baixe. O redimensionamento acontece no seu navegador; a imagem não é enviada.</p>
 
-<h2>Plataformas compatíveis</h2>
-<p>Instagram, Facebook, YouTube, X (Twitter), LinkedIn, TikTok e Snapchat.</p>
-
-<h2>Por que usar esta ferramenta</h2>
+<h2>Como a imagem é ajustada</h2>
+<p>Cada tamanho é preenchido por inteiro sem esticar a imagem. Ela é ampliada até cobrir o tamanho escolhido e o que sobra é cortado igualmente dos dois lados. Isso significa que:</p>
 <ul>
-<li>Processamento rápido</li>
-<li>Vários tamanhos</li>
-<li>Uso gratuito</li>
-<li>Sem envio de arquivos</li>
+<li><strong>Deixe o assunto no centro.</strong> Uma foto horizontal exportada como story de 1080 × 1920 perde as bordas esquerda e direita; uma foto vertical exportada como capa de 1500 × 500 perde o topo e a base.</li>
+<li><strong>Texto perto das bordas pode ser cortado.</strong> Para banners e capas, comece com uma imagem que já tenha formato parecido.</li>
+<li><strong>Imagens pequenas perdem nitidez ao serem ampliadas.</strong> Uma foto de 600 pixels transformada em banner do YouTube de 2560 × 1440 vai ficar borrada.</li>
 </ul>
+
+<h2>Tamanhos comuns da lista</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Uso</th><th>Tamanho (pixels)</th><th>Proporção</th></tr></thead>
+<tbody>
+<tr><td>Post quadrado do Instagram</td><td>1080 × 1080</td><td>1:1</td></tr>
+<tr><td>Post vertical do Instagram</td><td>1080 × 1350</td><td>4:5</td></tr>
+<tr><td>Stories, capas de Reels, TikTok, Snapchat</td><td>1080 × 1920</td><td>9:16</td></tr>
+<tr><td>Imagem de link ou post no Facebook e LinkedIn</td><td>1200 × 630 / 1200 × 627</td><td>cerca de 1,9:1</td></tr>
+<tr><td>Miniatura do YouTube</td><td>1280 × 720</td><td>16:9</td></tr>
+<tr><td>Capa do X</td><td>1500 × 500</td><td>3:1</td></tr>
+<tr><td>Banner do LinkedIn</td><td>1584 × 396</td><td>4:1</td></tr>
+</tbody></table></div>
+<p>As plataformas mudam o layout de vez em quando e podem cortar de outra forma no app; confira a prévia na plataforma antes de publicar.</p>
+
+<h2>O que você baixa</h2>
+<ul>
+<li><strong>Baixar seleção (individual)</strong> salva cada tamanho marcado como um PNG separado, um após o outro. Seu navegador pode pedir uma vez para permitir vários downloads.</li>
+<li><strong>Baixar seleção (ZIP)</strong> junta todos os tamanhos marcados em um único ZIP.</li>
+<li>Os arquivos recebem o nome do tamanho, por exemplo <code>instagram-story-1080x1920.png</code>.</li>
+<li>O PNG mantém a imagem nítida, mas pode ficar grande. Se uma plataforma limitar o tamanho do arquivo, use depois o <a href="/pt-br/compress-image/">Compressor de imagens</a>.</li>
+</ul>
+<p>Leitura relacionada: <a href="/pt-br/blog/social-media-image-sizes/">Tamanhos de imagem para redes sociais: proporções que evitam cortes estranhos</a> · <a href="/pt-br/image-resizer/">Redimensionar imagens</a> para tamanhos personalizados ou seu próprio corte</p>
 </section>
+
 
 <section class="more-tools" aria-labelledby="more-tools-heading">
   <h2 id="more-tools-heading">Explore mais ferramentas</h2>
@@ -355,7 +371,8 @@ function handleFile(file){
   if(!/^image\/(png|jpeg|webp|gif|bmp)$/i.test(file.type)) {fail();return;}
   const r=new FileReader();r.onerror=fail;
   r.onload=()=>{img.onerror=fail;img.onload=()=>{imageLoaded=true;preview.src=r.result;preview.style.display='block';statusEl.textContent='Imagem pronta. Escolha os tamanhos e baixe.';updateButtons();};img.src=r.result;};r.readAsDataURL(file);}
-function resizeBlob(w,h,type='image/png',q=0.92){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);return new Promise(res=>c.toBlob(res,type,q));}
+/* Fill the target size without stretching: scale to cover it, then crop equally from both sides (centre crop). */
+function resizeBlob(w,h,type='image/png',q=0.92){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const sw=img.naturalWidth,sh=img.naturalHeight,scale=Math.max(w/sw,h/sh),cw=w/scale,ch=h/scale;ctx.drawImage(img,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);return new Promise(res=>c.toBlob(res,type,q));}
 function selectedOptions(){return [...document.querySelectorAll('#sizePanel input:checked')].map(i=>({label:i.dataset.label,w:+i.dataset.w,h:+i.dataset.h}));}
 btnSingle.addEventListener('click',async()=>{const opts=selectedOptions();if(!opts.length)return;for(const [i,o] of opts.entries()){const blob=await resizeBlob(o.w,o.h);setTimeout(()=>downloadBlob(blob,`${slug(o.label)}-${o.w}x${o.h}.png`),i*400);}const o=opts[opts.length-1];statusEl.textContent=`Baixado: ${o.label}`;});
 btnZip.addEventListener('click',async()=>{const opts=selectedOptions();if(!opts.length)return;const zip=new JSZip();for(const o of opts){const blob=await resizeBlob(o.w,o.h);zip.file(`${slug(o.label)}-${o.w}x${o.h}.png`,blob);}const out=await zip.generateAsync({type:'blob'});downloadBlob(out,'social-media-resized-images.zip');statusEl.textContent=`ZIP baixado com ${opts.length} tamanhos.`;});

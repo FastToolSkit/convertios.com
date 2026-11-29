@@ -310,6 +310,34 @@
     });
   }
 
+  // Analytics: count finished conversions, i.e. a result the visitor downloaded.
+  // Sends only the tool, the page language and the output extension; never a file name or file content.
+  // Smart tools mark their links with data-tracked="1" because smart-tools.js already reports them.
+  var toolId = location.pathname.replace(/^\/(es|ar|pt-br)\//, '/').split('/')[1] || 'home';
+  var lastTracked = 0;
+  function trackDownload(link) {
+    if (!link || link.getAttribute('data-tracked') === '1' || typeof window.gtag !== 'function') return;
+    var now = Date.now();
+    if (now - lastTracked < 300) return; // one visitor action can trigger the same download twice
+    lastTracked = now;
+    var match = String(link.download || '').match(/\.([a-z0-9]{1,5})$/i);
+    window.gtag('event', 'tool_download', {
+      tool_id: toolId,
+      page_language: document.documentElement.lang,
+      file_format: match ? match[1].toLowerCase() : 'unknown'
+    });
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest ? event.target.closest('a[download]') : null;
+    if (link) trackDownload(link);
+  }, true);
+  // Some tools click a download link that is never added to the page; the listener above cannot see those.
+  var nativeAnchorClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.hasAttribute('download') && !this.isConnected) trackDownload(this);
+    return nativeAnchorClick.apply(this, arguments);
+  };
+
   window.ConvertiosUI = {
     lang: lang,
     backend: BACKEND,

@@ -98,7 +98,7 @@ gtag('config', 'G-0CH8NE5WDH');
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8386549343296072" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-8386549343296072">
-<script src="/js/tool-ui.js?v=2a6e222e" defer></script>
+<script src="/js/tool-ui.js?v=0acbad0d" defer></script>
 <link rel="stylesheet" href="/neon-home.css?v=1a686221">
 </head>
 <body class="neon-site-header">
@@ -256,27 +256,43 @@ gtag('config', 'G-0CH8NE5WDH');
 </section>
 
 
-<section class="tool-description">
-<h2>Cómo usarla</h2>
-<ol>
-<li>Sube una imagen arrastrándola al área de carga o seleccionando un archivo.</li>
-<li>Abre los grupos de plataformas y selecciona uno o varios tamaños.</li>
-<li>Previsualiza la imagen y confirma las dimensiones elegidas.</li>
-<li>Usa <strong>Descargar selección (individual)</strong> para un tamaño o <strong>Descargar selección (ZIP)</strong> para varios tamaños.</li>
-<li>Guarda las imágenes redimensionadas y publícalas en tus redes.</li>
-</ol>
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">Una imagen, todos los tamaños para redes sociales</h2>
+<p>Sube una imagen JPG, PNG, WEBP, GIF o BMP, marca los tamaños que necesitas para Instagram, Facebook, YouTube, X, LinkedIn, TikTok o Snapchat y descárgalos. El cambio de tamaño se hace en tu navegador; la imagen no se sube.</p>
 
-<h2>Plataformas compatibles</h2>
-<p>Instagram, Facebook, YouTube, X (Twitter), LinkedIn, TikTok y Snapchat.</p>
-
-<h2>Por qué usar esta herramienta</h2>
+<h2>Cómo se ajusta la imagen</h2>
+<p>Cada tamaño se rellena por completo sin deformar la imagen. Se escala hasta cubrir el tamaño elegido y lo que sobra se recorta por igual a ambos lados. Esto significa que:</p>
 <ul>
-<li>Procesamiento rápido</li>
-<li>Varios tamaños</li>
-<li>Uso gratuito</li>
-<li>No requiere subida</li>
+<li><strong>Conviene que lo importante esté en el centro.</strong> Una foto horizontal exportada como historia de 1080 × 1920 pierde los bordes izquierdo y derecho; una foto vertical exportada como cabecera de 1500 × 500 pierde la parte de arriba y de abajo.</li>
+<li><strong>El texto cerca de los bordes puede quedar cortado.</strong> Para banners y cabeceras, parte de una imagen que ya tenga una forma parecida.</li>
+<li><strong>Las imágenes pequeñas pierden nitidez al ampliarse.</strong> Una foto de 600 píxeles convertida en un banner de YouTube de 2560 × 1440 se verá borrosa.</li>
 </ul>
+
+<h2>Tamaños habituales de la lista</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Uso</th><th>Tamaño (píxeles)</th><th>Proporción</th></tr></thead>
+<tbody>
+<tr><td>Publicación cuadrada de Instagram</td><td>1080 × 1080</td><td>1:1</td></tr>
+<tr><td>Publicación vertical de Instagram</td><td>1080 × 1350</td><td>4:5</td></tr>
+<tr><td>Historias, portadas de Reels, TikTok, Snapchat</td><td>1080 × 1920</td><td>9:16</td></tr>
+<tr><td>Imagen de enlace o publicación en Facebook y LinkedIn</td><td>1200 × 630 / 1200 × 627</td><td>aprox. 1,9:1</td></tr>
+<tr><td>Miniatura de YouTube</td><td>1280 × 720</td><td>16:9</td></tr>
+<tr><td>Cabecera de X</td><td>1500 × 500</td><td>3:1</td></tr>
+<tr><td>Banner de LinkedIn</td><td>1584 × 396</td><td>4:1</td></tr>
+</tbody></table></div>
+<p>Las plataformas cambian sus diseños de vez en cuando y pueden recortar de otra forma en la app; revisa la vista previa en la plataforma antes de publicar.</p>
+
+<h2>Qué descargas</h2>
+<ul>
+<li><strong>Descargar selección (individual)</strong> guarda cada tamaño marcado como un PNG independiente, uno tras otro. Tu navegador puede pedirte una vez permiso para varias descargas.</li>
+<li><strong>Descargar selección (ZIP)</strong> reúne todos los tamaños marcados en un único ZIP.</li>
+<li>Los archivos llevan el nombre del tamaño, por ejemplo <code>instagram-story-1080x1920.png</code>.</li>
+<li>PNG mantiene la imagen nítida, pero puede pesar mucho. Si una plataforma limita el tamaño del archivo, usa después el <a href="/es/compress-image/">Compresor de imágenes</a>.</li>
+</ul>
+<p>Lectura relacionada: <a href="/es/blog/social-media-image-sizes/">Tamaños de imagen para redes sociales: proporciones que evitan recortes raros</a> · <a href="/es/image-resizer/">Redimensionar imágenes</a> para tamaños personalizados o tu propio recorte</p>
 </section>
+
 
 <section class="more-tools" aria-labelledby="more-tools-heading">
   <h2 id="more-tools-heading">Explora más herramientas</h2>
@@ -355,7 +371,8 @@ function handleFile(file){
   if(!/^image\/(png|jpeg|webp|gif|bmp)$/i.test(file.type)) {fail();return;}
   const r=new FileReader();r.onerror=fail;
   r.onload=()=>{img.onerror=fail;img.onload=()=>{imageLoaded=true;preview.src=r.result;preview.style.display='block';statusEl.textContent='Imagen lista. Elige los tamaños y descarga.';updateButtons();};img.src=r.result;};r.readAsDataURL(file);}
-function resizeBlob(w,h,type='image/png',q=0.92){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);return new Promise(res=>c.toBlob(res,type,q));}
+/* Fill the target size without stretching: scale to cover it, then crop equally from both sides (centre crop). */
+function resizeBlob(w,h,type='image/png',q=0.92){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const sw=img.naturalWidth,sh=img.naturalHeight,scale=Math.max(w/sw,h/sh),cw=w/scale,ch=h/scale;ctx.drawImage(img,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);return new Promise(res=>c.toBlob(res,type,q));}
 function selectedOptions(){return [...document.querySelectorAll('#sizePanel input:checked')].map(i=>({label:i.dataset.label,w:+i.dataset.w,h:+i.dataset.h}));}
 btnSingle.addEventListener('click',async()=>{const opts=selectedOptions();if(!opts.length)return;for(const [i,o] of opts.entries()){const blob=await resizeBlob(o.w,o.h);setTimeout(()=>downloadBlob(blob,`${slug(o.label)}-${o.w}x${o.h}.png`),i*400);}const o=opts[opts.length-1];statusEl.textContent=`Descargado ${o.label}`;});
 btnZip.addEventListener('click',async()=>{const opts=selectedOptions();if(!opts.length)return;const zip=new JSZip();for(const o of opts){const blob=await resizeBlob(o.w,o.h);zip.file(`${slug(o.label)}-${o.w}x${o.h}.png`,blob);}const out=await zip.generateAsync({type:'blob'});downloadBlob(out,'social-media-resized-images.zip');statusEl.textContent=`ZIP descargado con ${opts.length} tamaños.`;});
