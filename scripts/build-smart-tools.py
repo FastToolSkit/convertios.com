@@ -99,7 +99,8 @@ def rich_guide(tool, lang):
     h = GUIDES["headings"][lang]
     details = GUIDES["tools"][tool["slug"]][lang]
     local = tool["slug"] in LOCAL
-    steps = "".join(f'<li>{escape(step)}</li>' for step in h["steps"])
+    # Tool-specific steps when the guide data has them; the shared generic steps are only a fallback.
+    steps = "".join(f'<li>{escape(step)}</li>' for step in details.get("steps", h["steps"]))
     limit = f'{tool["limit"]} MiB'
     return (
         f'<section class="tool-description page-guide" aria-labelledby="guide-heading">'
