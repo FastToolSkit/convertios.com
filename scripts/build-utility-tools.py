@@ -208,6 +208,49 @@ def replace_block(rel, name, block, before):
     else: source = source.replace(before, content+'\n'+before,1)
     write(rel,source)
 
+# Homepage block: the same card design as the "Explore the latest converters" section
+# (assets/smart-tools-home.css), not a bare run of links. Some of these tools use the server,
+# so the heading does not call them browser tools.
+HOME = {
+    'en': ('WORK & DOCUMENTS', 'More tools for work and documents', 'Format data, build links and handle PDFs and invoices.', {
+        'json-formatter-validator': 'Check and tidy JSON', 'json-csv-converter': 'Switch between JSON and CSV',
+        'regex-tester': 'Test patterns and captures', 'utm-campaign-builder': 'Tag campaign links',
+        'seo-social-preview': 'Preview search and social cards', 'bulk-file-renamer': 'Rename many files at once',
+        'invoice-generator': 'Make an itemized PDF invoice', 'csv-xlsx-converter': 'Convert CSV and Excel files',
+        'compress-pdf': 'Make a PDF smaller', 'searchable-pdf-ocr': 'Add searchable text to scans'}),
+    'es': ('TRABAJO Y DOCUMENTOS', 'Más herramientas para trabajo y documentos', 'Formatea datos, crea enlaces y gestiona PDF y facturas.', {
+        'json-formatter-validator': 'Revisa y ordena JSON', 'json-csv-converter': 'Pasa de JSON a CSV y al revés',
+        'regex-tester': 'Prueba patrones y capturas', 'utm-campaign-builder': 'Etiqueta enlaces de campaña',
+        'seo-social-preview': 'Vista previa en buscadores y redes', 'bulk-file-renamer': 'Renombra muchos archivos a la vez',
+        'invoice-generator': 'Crea una factura en PDF', 'csv-xlsx-converter': 'Convierte CSV y Excel',
+        'compress-pdf': 'Reduce el tamaño de un PDF', 'searchable-pdf-ocr': 'Añade texto buscable a escaneos'}),
+    'ar': ('العمل والمستندات', 'مزيد من أدوات العمل والمستندات', 'نسّق البيانات وأنشئ الروابط وتعامل مع ملفات PDF والفواتير.', {
+        'json-formatter-validator': 'افحص JSON ونسّقه', 'json-csv-converter': 'حوّل بين JSON وCSV',
+        'regex-tester': 'اختبر الأنماط والمجموعات', 'utm-campaign-builder': 'أضف وسوم الحملات للروابط',
+        'seo-social-preview': 'معاينة نتائج البحث والمشاركة', 'bulk-file-renamer': 'أعد تسمية ملفات كثيرة دفعة واحدة',
+        'invoice-generator': 'أنشئ فاتورة PDF مفصّلة', 'csv-xlsx-converter': 'حوّل ملفات CSV وExcel',
+        'compress-pdf': 'صغّر حجم ملف PDF', 'searchable-pdf-ocr': 'أضف نصًا قابلًا للبحث إلى المسح الضوئي'}),
+    'pt-BR': ('TRABALHO E DOCUMENTOS', 'Mais ferramentas para trabalho e documentos', 'Formate dados, crie links e cuide de PDFs e faturas.', {
+        'json-formatter-validator': 'Valide e organize JSON', 'json-csv-converter': 'Converta entre JSON e CSV',
+        'regex-tester': 'Teste padrões e capturas', 'utm-campaign-builder': 'Marque links de campanha',
+        'seo-social-preview': 'Prévia em buscas e redes sociais', 'bulk-file-renamer': 'Renomeie vários arquivos de uma vez',
+        'invoice-generator': 'Crie uma fatura em PDF', 'csv-xlsx-converter': 'Converta CSV e Excel',
+        'compress-pdf': 'Reduza o tamanho de um PDF', 'searchable-pdf-ocr': 'Torne digitalizações pesquisáveis'}),
+}
+
+
+def home_cards(lang, all_tools):
+    eyebrow, heading, intro, subtitles = HOME[lang]
+    cards = []
+    for i, (slug, tool) in enumerate(all_tools.items()):
+        name = tool[lang][0]
+        cards.append(f'<a class="discovery-card" href="/{PREFIX[lang]}{slug}/"><span class="discovery-card__icon discovery-card__icon--{i % 5}" aria-hidden="true">{escape(tool["icon"])}</span>'
+                     f'<span class="discovery-card__copy"><strong>{escape(name)}</strong><small>{escape(subtitles[slug])}</small></span><span class="discovery-card__arrow" aria-hidden="true">↗</span></a>')
+    return (f'<section class="discovery-links utility-home" aria-label="{escape(heading)}"><div class="discovery-links__header">'
+            f'<span class="discovery-links__eyebrow">{escape(eyebrow)}</span><h2>{escape(heading)}</h2><p>{escape(intro)}</p></div>'
+            f'<div class="discovery-links__grid">' + ''.join(cards) + '</div></section>')
+
+
 def main():
     ensure_icons()
     for lang, title in {'en':'Business Tools','es':'Herramientas empresariales','ar':'أدوات الأعمال','pt-BR':'Ferramentas de negócios'}.items(): CATEGORIES[lang]['business'] = title
@@ -225,7 +268,7 @@ def main():
             sections.append(f'<h2 id="{category}-tools">{escape(CATEGORIES[lang][category])}</h2><div class="tools-grid">'+''.join(cards)+'</div>')
         listing = f'<section class="utility-directory"><h2>{escape(CATEGORIES[lang]["heading"])}</h2>'+''.join(sections)+'</section>'
         replace_block(PREFIX[lang]+'all-tools/index.html','utility-tools',listing,'</main>')
-        mini = '<section class="utility-home"><h2>'+escape(CATEGORIES[lang]['heading'])+'</h2><div>'+''.join(f'<a href="/{PREFIX[lang]}{slug}/">{escape(SEO_CONTENT[slug][lang]["title"])}</a>' for slug,tool in all_tools.items())+'</div></section>'
+        mini = home_cards(lang, all_tools)
         replace_block(PREFIX[lang]+'index.html','utility-tools',mini,'<section class="categories-section">')
     entries = []
     for slug in all_tools:
