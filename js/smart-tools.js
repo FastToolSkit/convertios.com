@@ -104,6 +104,7 @@ function outputLink(blob, name) {
   link.download = name;
   link.href = URL.createObjectURL(blob);
   urls.push(link.href);
+  link.dataset.tracked = '1'; // reported here as tool_download; tool-ui.js skips it
   link.addEventListener('click', () => track('download'));
   return link;
 }

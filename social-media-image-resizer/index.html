@@ -98,7 +98,7 @@ gtag('config', 'G-0CH8NE5WDH');
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8386549343296072" crossorigin="anonymous"></script>
 <meta name="google-adsense-account" content="ca-pub-8386549343296072">
-<script src="/js/tool-ui.js?v=2a6e222e" defer></script>
+<script src="/js/tool-ui.js?v=0acbad0d" defer></script>
 <link rel="stylesheet" href="/neon-home.css?v=1a686221">
 </head>
 <body class="neon-site-header">
@@ -256,27 +256,43 @@ gtag('config', 'G-0CH8NE5WDH');
 </section>
 
 
-<section class="tool-description">
-<h2>How to Use</h2>
-<ol>
-<li>Upload an image by dragging it into the upload area or selecting a file.</li>
-<li>Open the platform groups and select one or more target sizes.</li>
-<li>Preview your image and confirm your selected output dimensions.</li>
-<li>Use <strong>Download Selected (Single)</strong> for one size or <strong>Download Selected (ZIP)</strong> for multiple sizes.</li>
-<li>Save your resized images and publish them to your social channels.</li>
-</ol>
+<!-- SEO CONTENT -->
+<section class="tool-description page-guide" aria-labelledby="guide-heading">
+<h2 id="guide-heading">One image, every social media size</h2>
+<p>Upload a JPG, PNG, WEBP, GIF or BMP image, tick the sizes you need for Instagram, Facebook, YouTube, X, LinkedIn, TikTok or Snapchat, and download them. Resizing happens in your browser; the image is not uploaded.</p>
 
-<h2>Supported Platforms</h2>
-<p>Instagram, Facebook, YouTube, X (Twitter), LinkedIn, TikTok, and Snapchat.</p>
-
-<h2>Why Use This Tool</h2>
+<h2>How the image is fitted</h2>
+<p>Each size is filled completely without stretching. The image is scaled until it covers the target size, then the extra is cut off equally from both sides. That means:</p>
 <ul>
-<li>Fast processing</li>
-<li>Multiple sizes</li>
-<li>Free to use</li>
-<li>No upload required</li>
+<li><strong>Keep the subject in the centre.</strong> A landscape photo exported as a 1080 × 1920 Story loses its left and right edges; a portrait photo exported as a 1500 × 500 header loses its top and bottom.</li>
+<li><strong>Text near the edges may be cut.</strong> For banners and headers, start from an image that already has roughly the same shape.</li>
+<li><strong>Small images get soft when enlarged.</strong> A 600-pixel photo turned into a 2560 × 1440 YouTube banner will look blurry.</li>
 </ul>
+
+<h2>Common sizes in the list</h2>
+<div class="guide-table"><table>
+<thead><tr><th>Use</th><th>Size (pixels)</th><th>Shape</th></tr></thead>
+<tbody>
+<tr><td>Instagram square post</td><td>1080 × 1080</td><td>1:1</td></tr>
+<tr><td>Instagram portrait post</td><td>1080 × 1350</td><td>4:5</td></tr>
+<tr><td>Stories, Reels covers, TikTok, Snapchat</td><td>1080 × 1920</td><td>9:16</td></tr>
+<tr><td>Facebook and LinkedIn link or post image</td><td>1200 × 630 / 1200 × 627</td><td>about 1.9:1</td></tr>
+<tr><td>YouTube thumbnail</td><td>1280 × 720</td><td>16:9</td></tr>
+<tr><td>X header</td><td>1500 × 500</td><td>3:1</td></tr>
+<tr><td>LinkedIn banner</td><td>1584 × 396</td><td>4:1</td></tr>
+</tbody></table></div>
+<p>Platforms change their layouts from time to time and may crop differently in the app; check the preview in the platform before publishing.</p>
+
+<h2>What you download</h2>
+<ul>
+<li><strong>Download Selected (Single)</strong> saves each ticked size as its own PNG, one after another. Your browser may ask once to allow several downloads.</li>
+<li><strong>Download Selected (ZIP)</strong> puts all ticked sizes into one ZIP file.</li>
+<li>Files are named after the size, for example <code>instagram-story-1080x1920.png</code>.</li>
+<li>PNG keeps the image sharp but can be large. If a platform limits file size, use <a href="/compress-image/">Compress Image</a> afterwards.</li>
+</ul>
+<p>Related reading: <a href="/blog/social-media-image-sizes/">Social media image sizes: aspect ratios that stop awkward crops</a> · <a href="/image-resizer/">Resize Image</a> for custom sizes or your own crop</p>
 </section>
+
 
 <section class="more-tools" aria-labelledby="more-tools-heading">
   <h2 id="more-tools-heading">Explore more tools</h2>
@@ -355,7 +371,8 @@ function handleFile(file){
   if(!/^image\/(png|jpeg|webp|gif|bmp)$/i.test(file.type)) {fail();return;}
   const r=new FileReader();r.onerror=fail;
   r.onload=()=>{img.onerror=fail;img.onload=()=>{imageLoaded=true;preview.src=r.result;preview.style.display='block';statusEl.textContent='Image ready. Choose sizes and download.';updateButtons();};img.src=r.result;};r.readAsDataURL(file);}
-function resizeBlob(w,h,type='image/png',q=0.92){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);return new Promise(res=>c.toBlob(res,type,q));}
+/* Fill the target size without stretching: scale to cover it, then crop equally from both sides (centre crop). */
+function resizeBlob(w,h,type='image/png',q=0.92){const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';const sw=img.naturalWidth,sh=img.naturalHeight,scale=Math.max(w/sw,h/sh),cw=w/scale,ch=h/scale;ctx.drawImage(img,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);return new Promise(res=>c.toBlob(res,type,q));}
 function selectedOptions(){return [...document.querySelectorAll('#sizePanel input:checked')].map(i=>({label:i.dataset.label,w:+i.dataset.w,h:+i.dataset.h}));}
 btnSingle.addEventListener('click',async()=>{const opts=selectedOptions();if(!opts.length)return;for(const [i,o] of opts.entries()){const blob=await resizeBlob(o.w,o.h);setTimeout(()=>downloadBlob(blob,`${slug(o.label)}-${o.w}x${o.h}.png`),i*400);}const o=opts[opts.length-1];statusEl.textContent=`Downloaded ${o.label}`;});
 btnZip.addEventListener('click',async()=>{const opts=selectedOptions();if(!opts.length)return;const zip=new JSZip();for(const o of opts){const blob=await resizeBlob(o.w,o.h);zip.file(`${slug(o.label)}-${o.w}x${o.h}.png`,blob);}const out=await zip.generateAsync({type:'blob'});downloadBlob(out,'social-media-resized-images.zip');statusEl.textContent=`Downloaded ZIP with ${opts.length} sizes.`;});
