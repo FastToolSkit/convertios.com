@@ -106,8 +106,57 @@
     });
   }
 
+
+  // True uncompressed RGB TIFF; single image strip, little-endian baseline.
+  function encodeTiff(canvas) {
+    var w=canvas.width,h=canvas.height;
+    if (w*h>20000000) throw new Error('TIFF image too large');
+    var px=canvas.getContext('2d').getImageData(0,0,w,h).data;
+    var count=10, bitsOffset=8+2+count*12+4, dataOffset=bitsOffset+6;
+    var buf=new ArrayBuffer(dataOffset+w*h*3), v=new DataView(buf),b=new Uint8Array(buf);
+    v.setUint16(0,0x4949,true); v.setUint16(2,42,true); v.setUint32(4,8,true); v.setUint16(8,count,true);
+    var o=10;
+    function tag(id,type,n,val){v.setUint16(o,id,true);v.setUint16(o+2,type,true);v.setUint32(o+4,n,true);if(type===3&&n===1)v.setUint16(o+8,val,true);else v.setUint32(o+8,val,true);o+=12;}
+    tag(256,4,1,w);tag(257,4,1,h);tag(258,3,3,bitsOffset);tag(259,3,1,1);tag(262,3,1,2);
+    tag(273,4,1,dataOffset);tag(277,3,1,3);tag(278,4,1,h);tag(279,4,1,w*h*3);tag(284,3,1,1);
+    v.setUint32(o,0,true);
+    for(var z=0;z<3;z++)v.setUint16(bitsOffset+z*2,8,true);
+    for(var i=0,j=dataOffset;i<px.length;i+=4){var a=px[i+3]/255;b[j++]=Math.round(px[i]*a+255*(1-a));b[j++]=Math.round(px[i+1]*a+255*(1-a));b[j++]=Math.round(px[i+2]*a+255*(1-a));}
+    return new Blob([buf],{type:'image/tiff'});
+  }
+  // Uncompressed 32-bit top-left-origin TGA.
+  function encodeTga(canvas) {
+    var w=canvas.width,h=canvas.height;
+    if(w>65535||h>65535||w*h>20000000)throw new Error('TGA image too large');
+    var px=canvas.getContext('2d').getImageData(0,0,w,h).data;
+    var buf=new Uint8Array(18+w*h*4);
+    buf[2]=2;buf[12]=w&255;buf[13]=w>>8;buf[14]=h&255;buf[15]=h>>8;buf[16]=32;buf[17]=0x28;
+    for(var i=0,j=18;i<px.length;i+=4){buf[j++]=px[i+2];buf[j++]=px[i+1];buf[j++]=px[i];buf[j++]=px[i+3];}
+    return new Blob([buf],{type:'image/x-tga'});
+  }
+  // PNG inside a standards-compliant single-image 256x256 ICO container.
+  function encodeIco(img) {
+    var c=document.createElement('canvas');c.width=256;c.height=256;
+    var ctx=c.getContext('2d'),scale=Math.min(256/img.naturalWidth,256/img.naturalHeight);
+    var w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
+    ctx.drawImage(img,(256-w)/2,(256-h)/2,w,h);
+    return new Promise(function(resolve,reject){c.toBlob(function(png){
+      if(!png){reject(new Error('ICO PNG encoding failed'));return;}
+      png.arrayBuffer().then(function(b){
+        var buf=new Uint8Array(22+b.byteLength),dv=new DataView(buf.buffer);
+        dv.setUint16(2,1,true);dv.setUint16(4,1,true);
+        buf[6]=0;buf[7]=0;dv.setUint16(10,1,true);dv.setUint16(12,32,true);
+        dv.setUint32(14,b.byteLength,true);dv.setUint32(18,22,true);
+        buf.set(new Uint8Array(b),22);
+        resolve(new Blob([buf],{type:'image/x-icon'}));
+      }).catch(reject);
+    },'image/png');});
+  }
   function encode(img, mime) {
     if (mime === 'image/bmp') return Promise.resolve(encodeBmp(draw(img, true)));
+    if (mime === 'image/tiff') return Promise.resolve(encodeTiff(draw(img, false)));
+    if (mime === 'image/x-tga') return Promise.resolve(encodeTga(draw(img, false)));
+    if (mime === 'image/x-icon') return encodeIco(img);
     if (mime === 'image/gif') return encodeGif(draw(img, false));
     var canvas = draw(img, mime === 'image/jpeg');
     return new Promise(function (resolve) { canvas.toBlob(resolve, mime, 0.92); });
@@ -134,7 +183,17 @@
           UI.notify(fmt('converting', { n: idx + 1, total: files.length }), { type: 'info' });
           return decode(file).then(function (img) { return encode(img, mime); }).then(function (blob) {
             if (!blob) throw new Error('encode');
-            return UI.verifyBlob(blob, mime).then(function (ok) {
+            var verify = function () {
+              if (mime !== 'image/tiff' && mime !== 'image/x-icon' && mime !== 'image/x-tga')
+                return UI.verifyBlob(blob, mime);
+              return blob.slice(0, 18).arrayBuffer().then(function (ab) {
+                var b = new Uint8Array(ab);
+                if (mime === 'image/tiff') return b[0] === 73 && b[1] === 73 && b[2] === 42 && b[3] === 0;
+                if (mime === 'image/x-icon') return b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0 && b[4] === 1;
+                return b[0] === 0 && b[1] === 0 && b[2] === 2 && b[16] === 32 && (b[17] & 32) !== 0;
+              });
+            };
+            return verify().then(function (ok) {
               if (!ok) throw new Error('signature');
               outputs.push({ blob: blob, name: uniqueName(UI.safeName(file.name, ext, 'image'), used) });
             });

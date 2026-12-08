@@ -267,10 +267,8 @@ line-height:1.8;
 <div class="tool-container" id="main-content">
 
 <h1>Conversor de Imagens Online</h1>
-
-<p>
-Converta imagens entre os formatos JPG, PNG, WEBP, BMP e GIF na hora, com alta qualidade.
-</p>
+<p>Converta imagens para JPG, PNG, WEBP, BMP, GIF, TIFF, ICO ou TGA. A leitura da entrada depende do navegador; alguns formatos exigem ferramenta específica.</p>
+<p class="format-note">Saídas: TIFF sem compressão, ICO como ícone 256 × 256 e TGA com transparência. Podem ser maiores que JPEG ou WEBP.</p>
 
 <div id="drop-area">
 <p>Arraste e solte imagens ou clique para enviar</p>
@@ -283,6 +281,9 @@ Converta imagens entre os formatos JPG, PNG, WEBP, BMP e GIF na hora, com alta q
 <option value="image/webp">Converter para WEBP</option>
 <option value="image/bmp">Converter para BMP</option>
 <option value="image/gif">Converter para GIF</option>
+<option value="image/tiff">Converter para TIFF</option>
+<option value="image/x-icon">Converter para ICO</option>
+<option value="image/x-tga">Converter para TGA</option>
 </select>
 
 <div id="preview"></div>
@@ -384,7 +385,7 @@ Converta imagens entre os formatos JPG, PNG, WEBP, BMP e GIF na hora, com alta q
 </p>
 
 </footer>
-<script src="/js/image-converter.js?v=4eefc391" defer></script>
+<script src="/js/image-converter.js?v=1d93d60d" defer></script>
 
 
 <script src="/script.min.js?v=e4002bc3" defer></script>
