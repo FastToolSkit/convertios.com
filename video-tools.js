@@ -21,9 +21,12 @@
   var dropzone = document.getElementById('videoDropzone');
   var progress = document.getElementById('videoProgress');
   var format = document.getElementById('videoFormat');
+  var fixedSource = root.dataset.videoSource;
+  var fixedTarget = root.dataset.videoTarget;
   var chosen = null;
 
   if (format && !format.options.length) formats.forEach(function (f) { format.add(new Option(f[1], f[0])); });
+  if (fixedTarget && format) { format.value = fixedTarget; format.disabled = true; }
   progress.style.display = 'none';
 
   function select(f) {
@@ -32,7 +35,7 @@
     button.disabled = true;
     status.textContent = '';
     if (!f) return;
-    if (!ALLOWED.test(f.name)) { UI.notify(UI.t('badType')); file.value = ''; return; }
+    if ((fixedSource && !f.name.toLowerCase().endsWith('.' + fixedSource)) || !ALLOWED.test(f.name)) { UI.notify(UI.t('badType')); file.value = ''; return; }
     if (f.size > MAX_BYTES) { UI.notify(UI.t('tooLarge')); file.value = ''; return; }
     chosen = f;
     note.textContent = f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB';
@@ -48,9 +51,9 @@
       status.textContent = UI.t('working');
       var data = new FormData();
       data.append('file', chosen, chosen.name);
-      if (mode === 'video') data.append('format', format.value);
+      if (mode === 'video') data.append('format', fixedTarget || format.value);
       var endpoint = mode === 'mp3' ? '/convert/video-to-mp3' : '/convert/video';
-      var extension = mode === 'mp3' ? '.mp3' : '.' + format.value;
+      var extension = mode === 'mp3' ? '.mp3' : '.' + (fixedTarget || format.value);
       return UI.backendFetch(endpoint, { method: 'POST', body: data }, { timeoutMs: 330000, slowAfterMs: 10000, onSlow: function (msg) { status.textContent = UI.t('working') + ' ' + msg; } })
         .then(function (response) { return response.blob(); })
         .then(function (blob) {

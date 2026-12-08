@@ -123,7 +123,7 @@
   function convertImage() {
     if (!files.length) { UI.notify(UI.t('noFile')); return; }
     var mime = formatSel.value;
-    var ext = UI.extensionFor(mime);
+    var ext = document.body.dataset.jpegExtension === 'jpeg' && mime === 'image/jpeg' ? '.jpeg' : UI.extensionFor(mime);
     outputs = [];
     menuWrap.style.display = 'none';
     var used = {};
