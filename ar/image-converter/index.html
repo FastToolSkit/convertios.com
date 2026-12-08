@@ -303,10 +303,8 @@ line-height:1.8;
 <div class="tool-container" id="main-content">
 
 <h1>محول الصور</h1>
-
-<p>
-حوّل الصور بين صيغ JPG وPNG وWEBP وBMP وGIF فورًا وبجودة عالية.
-</p>
+<p>حوّل الصور إلى JPG أو PNG أو WEBP أو BMP أو GIF أو TIFF أو ICO أو TGA. يعتمد فتح ملفات الإدخال على دعم المتصفح، وقد تحتاج بعض الصيغ إلى أداة متخصصة.</p>
+<p class="format-note">النتائج: TIFF غير مضغوط، وICO أيقونة بمقاس 256 × 256، وTGA يدعم الشفافية. قد تكون هذه الملفات أكبر من JPEG أو WEBP.</p>
 
 <div id="drop-area">
 <p>اسحب الصور وأفلتها أو اضغط للرفع</p>
@@ -319,6 +317,9 @@ line-height:1.8;
 <option value="image/webp">تحويل إلى WEBP</option>
 <option value="image/bmp">تحويل إلى BMP</option>
 <option value="image/gif">تحويل إلى GIF</option>
+<option value="image/tiff">تحويل إلى TIFF</option>
+<option value="image/x-icon">تحويل إلى ICO</option>
+<option value="image/x-tga">تحويل إلى TGA</option>
 </select>
 
 <div id="preview"></div>
@@ -428,7 +429,7 @@ line-height:1.8;
 </p>
 
 </footer>
-<script src="/js/image-converter.js?v=4eefc391" defer></script>
+<script src="/js/image-converter.js?v=1d93d60d" defer></script>
 
 
 

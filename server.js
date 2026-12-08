@@ -102,8 +102,26 @@ function runPython(scriptName, args) {
 
 function videoInputExtension(file) {
   const extension = path.extname(file.originalname || '').toLowerCase();
-  const allowed = new Set(['.mp4', '.mov', '.webm', '.mkv', '.avi', '.m4v', '.mpeg', '.mpg', '.3gp', '.ogv', '.flv', '.wmv', '.ts']);
+  const allowed = new Set(['.mp4', '.mov', '.webm', '.mkv', '.avi', '.m4v', '.mpeg', '.mpg', '.3gp', '.ogv', '.flv', '.wmv', '.ts', '.mts', '.m2ts', '.vob', '.asf', '.3g2', '.f4v']);
   return allowed.has(extension) ? extension : null;
+}
+
+const AUDIO_INPUT_EXTENSIONS = new Set([".mp3", ".wav", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".aac", ".aiff", ".aif", ".wma", ".amr", ".ac3", ".caf", ".webm", ".mp4", ".mka", ".ape", ".wv", ".mp2"]);
+const AUDIO_OUTPUTS = Object.freeze({
+  mp3: { mime: 'audio/mpeg', args: ["-c:a", "libmp3lame", "-b:a", "192k"] },
+  wav: { mime: 'audio/wav', args: ["-c:a", "pcm_s16le"] },
+  flac: { mime: 'audio/flac', args: ["-c:a", "flac"] },
+  ogg: { mime: 'audio/ogg', args: ["-c:a", "libvorbis", "-q:a", "5"] },
+  opus: { mime: 'audio/ogg', args: ["-c:a", "libopus", "-b:a", "128k"] },
+  m4a: { mime: 'audio/mp4', args: ["-c:a", "aac", "-b:a", "192k"] },
+  aac: { mime: 'audio/aac', args: ["-c:a", "aac", "-b:a", "192k", "-f", "adts"] },
+  aiff: { mime: 'audio/aiff', args: ["-c:a", "pcm_s16be"] },
+  wma: { mime: 'audio/x-ms-wma', args: ["-c:a", "wmav2", "-b:a", "192k"] },
+});
+
+function audioInputExtension(file) {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  return AUDIO_INPUT_EXTENSIONS.has(ext) ? ext : null;
 }
 
 function videoFormatSettings(format) {
@@ -248,6 +266,24 @@ app.post('/convert/video-to-mp3', videoConversionRateLimit, uploadSingle(videoUp
     await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', '-i', input, '-vn', '-c:a', 'libmp3lame', '-b:a', '192k', output], VIDEO_PROCESS_TIMEOUT_MS);
     const result = await fs.readFile(output);
     return sendFile(res, result, 'audio/mpeg', api.safeDownloadName(req.file.originalname, '.mp3', 'audio'));
+  });
+});
+
+app.post('/convert/audio-formats', videoConversionRateLimit, uploadSingle(videoUpload, 'file'), async (req, res) => {
+  if (!req.file) return fail(res, 400, 'NO_FILE', 'No audio uploaded.');
+  const extension = audioInputExtension(req.file);
+  const format = String(req.body?.format || '').toLowerCase();
+  const settings = Object.hasOwn(AUDIO_OUTPUTS, format) ? AUDIO_OUTPUTS[format] : null;
+  if (!extension) return fail(res, 415, 'UNSUPPORTED_FORMAT', 'Unsupported input audio format.');
+  if (!settings) return fail(res, 400, 'UNSUPPORTED_OUTPUT', 'Unsupported output audio format.');
+  return withJob(res, async (jobDir) => {
+    const input = path.join(jobDir, crypto.randomUUID() + extension);
+    const output = path.join(jobDir, crypto.randomUUID() + '.' + format);
+    await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
+    await runProcess('ffmpeg', ['-hide_banner','-loglevel','error','-nostdin','-y','-i',input,
+      '-map','0:a:0','-vn',...settings.args,output], VIDEO_PROCESS_TIMEOUT_MS);
+    const bytes = await fs.readFile(output);
+    return sendFile(res, bytes, settings.mime, api.safeDownloadName(req.file.originalname, '.' + format, 'converted-audio'));
   });
 });
 
