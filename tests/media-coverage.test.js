@@ -18,7 +18,7 @@ test('localized audio format converter is linked, canonical, indexable, and secu
     assert.ok(html.includes('/js/audio-formats.js?v='),url);
     assert.ok(html.includes('audioFormatFile'),url);
     assert.ok(html.includes('audioFormatOutput'),url);
-    assert.ok(html.includes('50 MiB'),url);
+    assert.match(html,/50 (MiB|ميبيبايت)/,url);
     assert.ok(sitemap.includes('<loc>'+url+'</loc>'),url);
     assert.ok(read(locale+'audio-tools/index.html').includes('href="/'+locale+'audio-formats/"'),url);
     assert.ok(read(locale+'all-tools/index.html').includes('href="/'+locale+'audio-formats/"'),url);
