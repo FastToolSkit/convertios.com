@@ -11,10 +11,10 @@
   var drop = document.getElementById('audioFormatDrop');
   var allowed = new Set(['mp3','wav','flac','ogg','oga','opus','m4a','aac','aiff','aif','wma','amr','ac3','caf','webm','mp4','mka','ape','wv','mp2']);
   UI.extend({
-    en: {UNDECODABLE_MEDIA: 'The media file could not be decoded or converted. It may be damaged or use an unsupported codec.', BAD_OPTIONS: 'Enter a valid resolution and trim interval (end after start, maximum five minutes).'},
-    es: {UNDECODABLE_MEDIA: 'El archivo no se pudo decodificar o convertir. Puede estar dañado o usar un códec incompatible.', BAD_OPTIONS: 'Indica una resolución y un intervalo de recorte válidos (final posterior al inicio; máximo cinco minutos).'},
-    ar: {UNDECODABLE_MEDIA: 'تعذر فك ترميز الملف أو تحويله. قد يكون تالفًا أو يستخدم ترميزًا غير مدعوم.', BAD_OPTIONS: 'اختر دقة صحيحة ومدة قص صالحة (النهاية بعد البداية، بحد أقصى خمس دقائق).'},
-    pt: {UNDECODABLE_MEDIA: 'Não foi possível decodificar ou converter o arquivo. Ele pode estar danificado ou usar um codec incompatível.', BAD_OPTIONS: 'Insira uma resolução e um intervalo válidos (fim após início; máximo cinco minutos).'},
+    en: {UNDECODABLE_MEDIA: 'The media file could not be decoded or converted. It may be damaged or use an unsupported codec.', BAD_OPTIONS: 'Choose a supported bitrate: 128, 192, 256 or 320 kbps. Bitrate can only be set for MP3 and M4A.', EMPTY_OUTPUT: 'The conversion produced no playable audio. The file may not contain a usable audio track.'},
+    es: {UNDECODABLE_MEDIA: 'El archivo no se pudo decodificar o convertir. Puede estar dañado o usar un códec incompatible.', BAD_OPTIONS: 'Elige una tasa de bits compatible: 128, 192, 256 o 320 kbps. Solo se puede ajustar en MP3 y M4A.', EMPTY_OUTPUT: 'La conversión no generó audio reproducible. Puede que el archivo no tenga una pista de audio utilizable.'},
+    ar: {UNDECODABLE_MEDIA: 'تعذر فك ترميز الملف أو تحويله. قد يكون تالفًا أو يستخدم ترميزًا غير مدعوم.', BAD_OPTIONS: 'اختر معدل بت مدعومًا: 128 أو 192 أو 256 أو 320 كيلوبت/ثانية. يمكن ضبط معدل البت لملفات MP3 وM4A فقط.', EMPTY_OUTPUT: 'لم ينتج التحويل صوتًا قابلًا للتشغيل. قد لا يحتوي الملف على مسار صوتي صالح.'},
+    pt: {UNDECODABLE_MEDIA: 'Não foi possível decodificar ou converter o arquivo. Ele pode estar danificado ou usar um codec incompatível.', BAD_OPTIONS: 'Escolha uma taxa de bits compatível: 128, 192, 256 ou 320 kbps. Ela só pode ser ajustada para MP3 e M4A.', EMPTY_OUTPUT: 'A conversão não gerou áudio reproduzível. O arquivo pode não ter uma faixa de áudio utilizável.'},
   });
   var formats = ['mp3','wav','flac','ogg','opus','m4a','aac','aiff','wma'];
   var translations = {
@@ -35,13 +35,18 @@
   output.addEventListener('change',updateBitrate);
   formats.forEach(function (f) { output.add(new Option(f.toUpperCase(), f)); });
   updateBitrate();
+  var defaultNote = note.textContent;
+  function reject(message) { UI.notify(message); file.value = ''; }
   function select(f) {
+    UI.clear();
     selected = null;
     button.disabled = true;
+    status.textContent = '';
+    note.textContent = defaultNote;
     if (!f) return;
     var ext = (f.name.split('.').pop()||'').toLowerCase();
-    if (!allowed.has(ext)) { UI.notify(t.bad); return; }
-    if (f.size > 50*1024*1024) { UI.notify(t.large); return; }
+    if (!allowed.has(ext)) { reject(t.bad); return; }
+    if (f.size > 50*1024*1024) { reject(t.large); return; }
     selected = f;
     note.textContent = f.name + ' · ' + (f.size/1048576).toFixed(1) + ' MiB';
     button.disabled = false;

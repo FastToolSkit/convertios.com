@@ -14,11 +14,16 @@ const {videoOptions, audioBitrateOptions} = require('./backend/media-options');
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const PYTHON_BIN = process.env.PYTHON_BIN || 'python3';
+const FFPROBE_BIN = process.env.FFPROBE_BIN || 'ffprobe';
 const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const PROCESS_TIMEOUT_MS = 120_000;
 const VIDEO_PROCESS_TIMEOUT_MS = 300_000;
+// Two probes (input header, first output packet) plus the 300 s FFmpeg cap stay under the pages' 330 s timeout.
+const PROBE_TIMEOUT_MS = 10_000;
+// Uploaded media may only read the local job file: no network or other protocols from playlists or references.
+const MEDIA_INPUT_ARGS = ['-protocol_whitelist', 'file'];
 const MAX_ACTIVE_JOBS = Math.max(1, Number(process.env.MAX_ACTIVE_JOBS || 2));
 // Render sets RENDER_GIT_COMMIT for every deploy; /health exposes it so a deploy can be verified.
 const SERVICE_VERSION = (process.env.RENDER_GIT_COMMIT || process.env.SERVICE_VERSION || 'local').slice(0, 12);
@@ -97,6 +102,56 @@ function runProcess(command, args, timeoutMs = PROCESS_TIMEOUT_MS) {
       return reject(failure);
     });
   });
+}
+
+function mediaError(code) {
+  const error = new Error(code);
+  error.code = code;
+  return error;
+}
+
+// Runs ffprobe and resolves with its stdout, or null when it cannot read the file.
+// Rejects with PROCESSING_TIMEOUT or FFPROBE_UNAVAILABLE. Only a few KB of stdout are kept; stderr is discarded.
+function runProbe(args, timeoutMs = PROBE_TIMEOUT_MS, command = FFPROBE_BIN) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] });
+    let stdout = '';
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      reject(mediaError('PROCESSING_TIMEOUT'));
+    }, timeoutMs);
+    child.stdout.on('data', (chunk) => {
+      if (stdout.length < 4_000) stdout += chunk.toString();
+    });
+    child.on('error', () => {
+      clearTimeout(timer);
+      reject(mediaError('FFPROBE_UNAVAILABLE'));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve(code === 0 ? stdout : null);
+    });
+  });
+}
+
+// True when the file has at least one packet of the stream type ('v' or 'a').
+// Reads only up to that first packet, so a valid output of any size passes quickly.
+async function hasPacket(file, streamType) {
+  const stdout = await runProbe(['-v', 'error', ...MEDIA_INPUT_ARGS, '-select_streams', `${streamType}:0`,
+    '-read_intervals', '%+#1', '-show_entries', 'packet=stream_index', '-of', 'csv=p=0', file]);
+  return Boolean(stdout && stdout.trim());
+}
+
+// Container duration in seconds from the file headers, or null when unknown. Advisory only:
+// output validation stays authoritative, so probe failures here are ignored.
+async function mediaDuration(file) {
+  try {
+    const stdout = await runProbe(['-v', 'error', ...MEDIA_INPUT_ARGS, '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', file]);
+    const duration = Number(String(stdout || '').trim());
+    return Number.isFinite(duration) && duration > 0 ? duration : null;
+  } catch {
+    return null;
+  }
 }
 
 function runPython(scriptName, args) {
@@ -266,7 +321,8 @@ app.post('/convert/video-to-mp3', videoConversionRateLimit, uploadSingle(videoUp
     const input = path.join(jobDir, `${crypto.randomUUID()}${extension}`);
     const output = path.join(jobDir, `${crypto.randomUUID()}.mp3`);
     await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
-    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', '-i', input, '-vn', '-c:a', 'libmp3lame', '-b:a', '192k', output], VIDEO_PROCESS_TIMEOUT_MS);
+    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...MEDIA_INPUT_ARGS, '-i', input, '-vn', '-c:a', 'libmp3lame', '-b:a', '192k', output], VIDEO_PROCESS_TIMEOUT_MS);
+    if (!(await hasPacket(output, 'a'))) throw mediaError('EMPTY_OUTPUT');
     const result = await fs.readFile(output);
     return sendFile(res, result, 'audio/mpeg', api.safeDownloadName(req.file.originalname, '.mp3', 'audio'));
   });
@@ -290,8 +346,9 @@ app.post('/convert/audio-formats', videoConversionRateLimit, uploadSingle(videoU
       const position=outputArgs.indexOf('-b:a');
       if (position >= 0) outputArgs[position+1]=audioOptions.bitrate+'k';
     }
-    await runProcess('ffmpeg', ['-hide_banner','-loglevel','error','-nostdin','-y','-i',input,
+    await runProcess('ffmpeg', ['-hide_banner','-loglevel','error','-nostdin','-y',...MEDIA_INPUT_ARGS,'-i',input,
       '-map','0:a:0','-vn',...outputArgs,output], VIDEO_PROCESS_TIMEOUT_MS);
+    if (!(await hasPacket(output, 'a'))) throw mediaError('EMPTY_OUTPUT');
     const bytes = await fs.readFile(output);
     return sendFile(res, bytes, settings.mime, api.safeDownloadName(req.file.originalname, '.' + format, 'converted-audio'));
   });
@@ -311,7 +368,13 @@ app.post('/convert/video', videoConversionRateLimit, uploadSingle(videoUpload, '
     const input = path.join(jobDir, `${crypto.randomUUID()}${extension}`);
     const output = path.join(jobDir, `${crypto.randomUUID()}${settings.extension}`);
     await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
-    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...options.before, '-i', input, ...options.after, ...options.scale, ...settings.args, output], VIDEO_PROCESS_TIMEOUT_MS);
+    if (options.start > 0) {
+      const duration = await mediaDuration(input);
+      if (duration !== null && options.start >= duration) throw mediaError('TRIM_OUT_OF_RANGE');
+    }
+    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...options.before, ...MEDIA_INPUT_ARGS, '-i', input, ...options.after, ...options.scale, ...settings.args, output], VIDEO_PROCESS_TIMEOUT_MS);
+    // FFmpeg exits 0 with a stream-less or packet-less file when the start is past the last video frame.
+    if (!(await hasPacket(output, 'v'))) throw mediaError(options.start > 0 ? 'TRIM_OUT_OF_RANGE' : 'EMPTY_OUTPUT');
     const result = await fs.readFile(output);
     return sendFile(res, result, settings.contentType, api.safeDownloadName(req.file.originalname, settings.extension, 'converted-video'));
   });
@@ -328,6 +391,8 @@ app.use((error, _req, res, _next) => {
   console.error('[server] Request failed:', error.code || String(error.message || '').split('\n')[0].slice(0, 200));
   if (error.code === 'PROCESSING_TIMEOUT') return fail(res, 504, 'PROCESSING_TIMEOUT', 'Processing took too long. Try a smaller file.');
   if (error.code === 'UNDECODABLE_MEDIA') return fail(res, 422, 'UNDECODABLE_MEDIA', 'The media file could not be decoded or converted. It may be damaged or use an unsupported codec.');
+  if (error.code === 'TRIM_OUT_OF_RANGE') return fail(res, 422, 'TRIM_OUT_OF_RANGE', 'The trim start is at or after the end of the video.');
+  if (error.code === 'EMPTY_OUTPUT') return fail(res, 422, 'EMPTY_OUTPUT', 'The conversion produced no playable media. The file may not contain a usable track.');
   return fail(res, 500, 'PROCESSING_FAILED', 'Processing failed. Check the file and try again.');
 });
 
@@ -337,4 +402,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app };
+module.exports = { app, runProbe };

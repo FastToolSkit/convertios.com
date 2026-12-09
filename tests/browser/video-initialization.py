@@ -221,8 +221,11 @@ def main():
                                         page.locator('#videoFile').set_input_files(str(corrupt))
                                         assert not page.locator('#videoConvert').is_disabled()
                                         page.locator('#videoConvert').click()
-                                        page.locator('#toolMessage .tool-retry-button').wait_for(timeout=45000)
+                                        page.locator('#toolMessage').wait_for(state='visible', timeout=45000)
                                         page.wait_for_function("!document.getElementById('videoConvert').disabled")
+                                        assert page.locator('#toolMessage').inner_text() == page.evaluate("ConvertiosUI.t('UNDECODABLE_MEDIA')")
+                                        # Retrying the same damaged file cannot succeed, so no Retry button is offered.
+                                        assert page.locator('#toolMessage .tool-retry-button').count() == 0
                                         assert not downloads, downloads
                                         assert not page.locator('#videoProgress').is_visible()
                                         rec['checks']['corrupt_file'] = page.locator('#toolMessage').inner_text()

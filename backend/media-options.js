@@ -24,8 +24,11 @@ function videoOptions(body) {
   const before=startSec>0?['-ss',String(startSec)]:[];
   const after=end===null?[]:['-t',String(Number((end-startSec).toFixed(2)))];
   const dims=RESOLUTIONS[resolution];
-  const scale=dims?["-vf", "scale=w='min(iw,"+dims[0]+")':h='min(ih,"+dims[1]+")':force_original_aspect_ratio=decrease:force_divisible_by=2"]: [];
-  return {before,after,scale};
+  // Landscape and square videos fit the preset box (e.g. 1920x1080); portrait videos fit the same box
+  // turned upright (1080x1920). FFmpeg auto-rotation runs first, so iw/ih are the displayed size. Never upscales.
+  const [long,short]=dims||[];
+  const scale=dims?["-vf", "scale=w='if(gt(ih,iw),min(iw,"+short+"),min(iw,"+long+"))':h='if(gt(ih,iw),min(ih,"+long+"),min(ih,"+short+"))':force_original_aspect_ratio=decrease:force_divisible_by=2"]: [];
+  return {start:startSec,before,after,scale};
 }
 function audioBitrateOptions(body,format) {
   if(body?.bitrate === undefined || body?.bitrate === null || body?.bitrate === '') return {bitrate:null};

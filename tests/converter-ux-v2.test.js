@@ -8,7 +8,7 @@ const {spawnSync}=require('node:child_process');
 const {videoOptions,audioBitrateOptions}=require('../backend/media-options');
 const ROOT=path.join(__dirname,'..');
 test('video options default and resolution bounds are safe',()=>{
-  assert.deepEqual(videoOptions({}),{before:[],after:[],scale:[]});
+  assert.deepEqual(videoOptions({}),{start:0,before:[],after:[],scale:[]});
   assert.equal(videoOptions({resolution:'../../etc/passwd'}),null);
   assert.equal(videoOptions({resolution:'4k'}),null);
   const medium=videoOptions({resolution:'720p',trimStart:'1.5',trimEnd:'3'});
