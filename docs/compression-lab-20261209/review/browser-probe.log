@@ -1,0 +1,236 @@
+{
+ "date": "2026-12-09T16:35:59.411Z",
+ "compress": [
+  {
+   "locale": "en/",
+   "advice": "Consider WebP to retain more resolution at a tight size limit; JPG is a widely compatible alternative.",
+   "comparison": [
+    "Before: 3000 × 2000 · 528 KB | After: 1032 × 688 · 49.5 KB | Pixel area retained: 11.8%",
+    "Before",
+    "After",
+    "Preview only; inspect fine details at full size."
+   ],
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "en"
+     }
+    },
+    {
+     "name": "tool_conversion_success",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "en"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  },
+  {
+   "locale": "es/",
+   "advice": "Considera WebP para conservar más resolución con un límite estricto; JPG es una alternativa ampliamente compatible.",
+   "comparison": [
+    "Antes: 3000 × 2000 · 528 KB | Después: 1032 × 688 · 49.5 KB | Área de píxeles conservada: 11.8%",
+    "Antes",
+    "Después",
+    "Vista previa; revisa los detalles a tamaño completo."
+   ],
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "es"
+     }
+    },
+    {
+     "name": "tool_conversion_success",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "es"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  },
+  {
+   "locale": "ar/",
+   "advice": "قد يحافظ WebP على دقة أعلى عند الحد الصارم للحجم؛ ويظل JPG بديلاً واسع التوافق.",
+   "comparison": [
+    "قبل: 3000 × 2000 · 528 KB | بعد: 1032 × 688 · 49.5 KB | مساحة البكسل المحتفظ بها: 11.8%",
+    "قبل",
+    "بعد",
+    "هذه معاينة فقط؛ افحص التفاصيل بالحجم الكامل."
+   ],
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "ar"
+     }
+    },
+    {
+     "name": "tool_conversion_success",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "ar"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  },
+  {
+   "locale": "pt-br/",
+   "advice": "Considere WebP para preservar mais resolução com um limite rígido; JPG é uma alternativa amplamente compatível.",
+   "comparison": [
+    "Antes: 3000 × 2000 · 528 KB | Depois: 1032 × 688 · 49.5 KB | Área de pixels preservada: 11.8%",
+    "Antes",
+    "Depois",
+    "Apenas uma prévia; confira os detalhes no tamanho original."
+   ],
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "pt-BR"
+     }
+    },
+    {
+     "name": "tool_conversion_success",
+     "params": {
+      "tool_id": "compress-image",
+      "page_language": "pt-BR"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  }
+ ],
+ "video": [
+  {
+   "url": "/video-converter/",
+   "mode": "fail",
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "en"
+     }
+    },
+    {
+     "name": "tool_conversion_failure",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "en",
+      "error_code": "UNSUPPORTED_FORMAT"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  },
+  {
+   "url": "/video-converter/",
+   "mode": "ok",
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "en"
+     }
+    },
+    {
+     "name": "tool_download",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "en",
+      "file_format": "mp4"
+     }
+    },
+    {
+     "name": "tool_conversion_success",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "en"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  },
+  {
+   "url": "/ar/video-to-mp3/",
+   "mode": "fail",
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "video-to-mp3",
+      "page_language": "ar"
+     }
+    },
+    {
+     "name": "tool_conversion_failure",
+     "params": {
+      "tool_id": "video-to-mp3",
+      "page_language": "ar",
+      "error_code": "UNSUPPORTED_FORMAT"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  },
+  {
+   "url": "/pt-br/avi-to-mp4/",
+   "mode": "ok",
+   "events": [
+    {
+     "name": "tool_conversion_attempt",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "pt-BR"
+     }
+    },
+    {
+     "name": "tool_download",
+     "params": {
+      "tool_id": "avi-to-mp4",
+      "page_language": "pt-BR",
+      "file_format": "mp4"
+     }
+    },
+    {
+     "name": "tool_conversion_success",
+     "params": {
+      "tool_id": "video-converter",
+      "page_language": "pt-BR"
+     }
+    }
+   ],
+   "secretInDataLayer": false
+  }
+ ],
+ "outbound": [
+  {
+   "blocked": "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+  },
+  {
+   "blocked": "https://www.googletagmanager.com/gtag/js"
+  },
+  {
+   "blocked": "https://fonts.googleapis.com/css2"
+  },
+  {
+   "url": "https://convertios-backend-sn5u.onrender.com/convert/video",
+   "bodyHasSecretName": true
+  },
+  {
+   "url": "https://convertios-backend-sn5u.onrender.com/convert/video-to-mp3",
+   "bodyHasSecretName": true
+  }
+ ]
+}
