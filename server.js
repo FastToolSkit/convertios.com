@@ -1,7 +1,10 @@
 const crypto = require('crypto');
+const fsSync = require('fs');
 const fs = require('fs/promises');
 const os = require('os');
 const path = require('path');
+const { pipeline } = require('stream');
+const { pipeline: pipelineAsync } = require('stream/promises');
 const { spawn } = require('child_process');
 const cors = require('cors');
 const express = require('express');
@@ -25,6 +28,11 @@ const PROBE_TIMEOUT_MS = 10_000;
 // Uploaded media may only read the local job file: no network or other protocols from playlists or references.
 const MEDIA_INPUT_ARGS = ['-protocol_whitelist', 'file'];
 const MAX_ACTIVE_JOBS = Math.max(1, Number(process.env.MAX_ACTIVE_JOBS || 2));
+// Media jobs keep their input (≤ 50 MiB) and output on local disk instead of in memory. FFmpeg stops writing at this
+// output size, so worst-case temporary disk use is about MAX_ACTIVE_JOBS × (50 MiB + this limit).
+const MAX_MEDIA_OUTPUT_BYTES = Math.max(1024, Number(process.env.MEDIA_OUTPUT_MAX_BYTES || 512 * 1024 * 1024));
+// A media job is refused as BUSY when the temporary directory has less free space than this (0 disables the check).
+const MIN_MEDIA_FREE_BYTES = Math.max(0, Number(process.env.MEDIA_MIN_FREE_BYTES ?? 256 * 1024 * 1024));
 // Render sets RENDER_GIT_COMMIT for every deploy; /health exposes it so a deploy can be verified.
 const SERVICE_VERSION = (process.env.RENDER_GIT_COMMIT || process.env.SERVICE_VERSION || 'local').slice(0, 12);
 const apiConfig = api.loadConfig();
@@ -39,7 +47,27 @@ let exclusiveJob = false;
 
 const documentUpload = multer({ storage: multer.memoryStorage(), limits: { files: 1, fileSize: MAX_DOCUMENT_BYTES } });
 const imageUpload = multer({ storage: multer.memoryStorage(), limits: { files: 1, fileSize: MAX_IMAGE_BYTES } });
-const videoUpload = multer({ storage: multer.memoryStorage(), limits: { files: 1, fileSize: MAX_VIDEO_BYTES } });
+const mediaJobs = new WeakMap();
+// Streams the media upload straight into the request's private job directory under a random name.
+const mediaJobStorage = {
+  _handleFile(req, file, callback) {
+    const job = mediaJobs.get(req);
+    const target = path.join(job.dir, `upload-${crypto.randomUUID()}`);
+    const done = job.hold();
+    const output = fsSync.createWriteStream(target, { flags: 'wx', mode: 0o600 });
+    pipeline(file.stream, output, (error) => {
+      if (!error) {
+        done();
+        return callback(null, { path: target, size: output.bytesWritten });
+      }
+      fs.rm(target, { force: true }).catch(() => {}).finally(() => { done(); callback(error); });
+    });
+  },
+  _removeFile(_req, file, callback) {
+    fs.rm(file.path, { force: true }).then(() => callback(null), callback);
+  }
+};
+const videoUpload = multer({ storage: mediaJobStorage, limits: { files: 1, fileSize: MAX_VIDEO_BYTES, fields: 20, fieldSize: 16 * 1024 } });
 const enhanceUpload = multer({ storage: multer.memoryStorage(), limits: { files: 1, fileSize: api.LIMITS.enhanceUploadBytes } });
 
 app.disable('x-powered-by');
@@ -73,12 +101,25 @@ const conversionRateLimit = limiter(30);
 const videoConversionRateLimit = limiter(10);
 const shortenRateLimit = limiter(40);
 
-function runProcess(command, args, timeoutMs = PROCESS_TIMEOUT_MS) {
+// Kills the child when `signal` aborts (the media client went away). The returned check is true once that happened;
+// callers reject only on 'close', so a media job keeps its slot and files until the process has really exited.
+function killOnAbort(child, signal) {
+  if (!signal) return () => false;
+  const onAbort = () => child.kill('SIGKILL');
+  signal.addEventListener('abort', onAbort, { once: true });
+  child.once('close', () => signal.removeEventListener('abort', onAbort));
+  return () => signal.aborted;
+}
+
+// `signal` kills the process when the client has gone away (media jobs).
+function runProcess(command, args, timeoutMs = PROCESS_TIMEOUT_MS, signal) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(mediaError('CLIENT_CLOSED'));
     const child = spawn(command, args, {
       stdio: ['ignore', 'ignore', 'pipe'],
       env: { ...process.env, PYTHONUNBUFFERED: '1' }
     });
+    const aborted = killOnAbort(child, signal);
     let stderr = '';
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
@@ -96,6 +137,7 @@ function runProcess(command, args, timeoutMs = PROCESS_TIMEOUT_MS) {
     });
     child.on('close', (code) => {
       clearTimeout(timer);
+      if (aborted()) return reject(mediaError('CLIENT_CLOSED'));
       if (code === 0) return resolve();
       const failure = new Error(stderr.trim() || `Processor exited with code ${code}`);
       if (command === 'ffmpeg') failure.code = 'UNDECODABLE_MEDIA';
@@ -112,9 +154,11 @@ function mediaError(code) {
 
 // Runs ffprobe and resolves with its stdout, or null when it cannot read the file.
 // Rejects with PROCESSING_TIMEOUT or FFPROBE_UNAVAILABLE. Only a few KB of stdout are kept; stderr is discarded.
-function runProbe(args, timeoutMs = PROBE_TIMEOUT_MS, command = FFPROBE_BIN) {
+function runProbe(args, timeoutMs = PROBE_TIMEOUT_MS, command = FFPROBE_BIN, signal) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(mediaError('CLIENT_CLOSED'));
     const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'ignore'] });
+    const aborted = killOnAbort(child, signal);
     let stdout = '';
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
@@ -129,24 +173,25 @@ function runProbe(args, timeoutMs = PROBE_TIMEOUT_MS, command = FFPROBE_BIN) {
     });
     child.on('close', (code) => {
       clearTimeout(timer);
-      resolve(code === 0 ? stdout : null);
+      if (aborted()) return reject(mediaError('CLIENT_CLOSED'));
+      return resolve(code === 0 ? stdout : null);
     });
   });
 }
 
 // True when the file has at least one packet of the stream type ('v' or 'a').
 // Reads only up to that first packet, so a valid output of any size passes quickly.
-async function hasPacket(file, streamType) {
+async function hasPacket(file, streamType, signal) {
   const stdout = await runProbe(['-v', 'error', ...MEDIA_INPUT_ARGS, '-select_streams', `${streamType}:0`,
-    '-read_intervals', '%+#1', '-show_entries', 'packet=stream_index', '-of', 'csv=p=0', file]);
+    '-read_intervals', '%+#1', '-show_entries', 'packet=stream_index', '-of', 'csv=p=0', file], PROBE_TIMEOUT_MS, FFPROBE_BIN, signal);
   return Boolean(stdout && stdout.trim());
 }
 
 // Container duration in seconds from the file headers, or null when unknown. Advisory only:
 // output validation stays authoritative, so probe failures here are ignored.
-async function mediaDuration(file) {
+async function mediaDuration(file, signal) {
   try {
-    const stdout = await runProbe(['-v', 'error', ...MEDIA_INPUT_ARGS, '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', file]);
+    const stdout = await runProbe(['-v', 'error', ...MEDIA_INPUT_ARGS, '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', file], PROBE_TIMEOUT_MS, FFPROBE_BIN, signal);
     const duration = Number(String(stdout || '').trim());
     return Number.isFinite(duration) && duration > 0 ? duration : null;
   } catch {
@@ -201,37 +246,136 @@ function videoFormatSettings(format) {
   return settings[format] || null;
 }
 
-async function withJob(res, handler, {exclusive = false} = {}) {
-  if (exclusiveJob || activeJobs >= MAX_ACTIVE_JOBS || (exclusive && activeJobs > 0)) {
-    return fail(res, 503, 'BUSY', 'The converter is busy. Please retry in a moment.');
-  }
+// Reserves a processing slot synchronously. Returns a release function that only acts once, or null when busy.
+function acquireJob({exclusive = false} = {}) {
+  if (exclusiveJob || activeJobs >= MAX_ACTIVE_JOBS || (exclusive && activeJobs > 0)) return null;
   activeJobs += 1;
   if (exclusive) exclusiveJob = true;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    activeJobs -= 1;
+    if (exclusive) exclusiveJob = false;
+  };
+}
+
+async function withJob(res, handler, {exclusive = false} = {}) {
+  const release = acquireJob({exclusive});
+  if (!release) return fail(res, 503, 'BUSY', 'The converter is busy. Please retry in a moment.');
   let jobDir;
   try {
     jobDir = await fs.mkdtemp(path.join(os.tmpdir(), 'convertios-'));
     return await handler(jobDir);
   } finally {
-    activeJobs -= 1;
-    if (exclusive) exclusiveJob = false;
+    release();
     if (jobDir) await fs.rm(jobDir, { recursive: true, force: true });
   }
+}
+
+// Media routes (video, video to MP3, audio formats) reserve their slot before any upload byte is read and keep it
+// until the response has closed and no upload write, FFmpeg/FFprobe process or download stream is still running.
+// Only then is the private job directory removed and the slot released, exactly once.
+function mediaJob(field, handler) {
+  return (req, res, next) => {
+    if (req.socket.destroyed) return undefined;
+    const release = acquireJob();
+    if (!release) return fail(res, 503, 'BUSY', 'The converter is busy. Please retry in a moment.');
+    const controller = new AbortController();
+    let pending = 0;
+    let closed = false;
+    let finished = false;
+    const job = {
+      dir: null,
+      signal: controller.signal,
+      // Keeps the job (slot and directory) alive until the returned function is called.
+      hold() {
+        pending += 1;
+        let done = false;
+        return () => {
+          if (done) return;
+          done = true;
+          pending -= 1;
+          finish();
+        };
+      }
+    };
+    function finish() {
+      if (finished || !closed || pending > 0) return;
+      finished = true;
+      const removal = job.dir ? fs.rm(job.dir, { recursive: true, force: true, maxRetries: 3 }) : Promise.resolve();
+      removal.catch(() => console.error('[server] Temporary media cleanup failed')).finally(release);
+    }
+    res.once('close', () => {
+      closed = true;
+      // A response that closes before it finished means the client went away: stop any running FFmpeg/FFprobe.
+      if (!res.writableFinished) controller.abort();
+      finish();
+    });
+    mediaJobs.set(req, job);
+
+    const done = job.hold();
+    (async () => {
+      if (MIN_MEDIA_FREE_BYTES > 0 && await freeTempBytes() < MIN_MEDIA_FREE_BYTES) {
+        return fail(res, 503, 'BUSY', 'The converter is busy. Please retry in a moment.');
+      }
+      job.dir = await fs.mkdtemp(path.join(os.tmpdir(), 'convertios-'));
+      if (job.signal.aborted || !(await receiveUpload(videoUpload, field, req, res)) || job.signal.aborted) return undefined;
+      return await handler(req, res, job);
+    })().catch((error) => {
+      if (job.signal.aborted) return;
+      if (!res.headersSent) return next(error);
+      // Headers are out, so the client already has a status; end the broken download.
+      console.error('[server] Media response failed:', error.code || String(error.message || '').split('\n')[0].slice(0, 200));
+      res.destroy();
+    }).finally(done);
+  };
+}
+
+// Free bytes in the temporary directory, or Infinity when the platform cannot report it.
+async function freeTempBytes() {
+  try {
+    const stats = await fs.statfs(os.tmpdir());
+    return stats.bavail * stats.bsize;
+  } catch {
+    return Infinity;
+  }
+}
+
+// multer reports non-ASCII file names as latin1; restore the UTF-8 name.
+function restoreUtf8Name(file) {
+  if (file && file.originalname) {
+    const utf8 = Buffer.from(file.originalname, 'latin1').toString('utf8');
+    if (!utf8.includes('\uFFFD')) file.originalname = utf8;
+  }
+}
+
+function uploadFailure(res, error) {
+  if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
+    return fail(res, 413, 'FILE_TOO_LARGE', 'Uploaded file is too large.');
+  }
+  return fail(res, 400, 'INVALID_UPLOAD', 'Invalid upload.');
+}
+
+// Resolves true when the request may continue; otherwise the error response has been sent (or the client left).
+function receiveUpload(upload, field, req, res) {
+  return new Promise((resolve) => upload.single(field)(req, res, (error) => {
+    if (!error) {
+      restoreUtf8Name(req.file);
+      return resolve(true);
+    }
+    if (!res.headersSent && !res.destroyed) uploadFailure(res, error);
+    return resolve(false);
+  }));
 }
 
 function uploadSingle(upload, field) {
   return (req, res, next) => upload.single(field)(req, res, (error) => {
     if (!error) {
-      // multer reports non-ASCII file names as latin1; restore the UTF-8 name.
-      if (req.file && req.file.originalname) {
-        const utf8 = Buffer.from(req.file.originalname, 'latin1').toString('utf8');
-        if (!utf8.includes('\uFFFD')) req.file.originalname = utf8;
-      }
+      restoreUtf8Name(req.file);
       return next();
     }
-    if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
-      return fail(res, 413, 'FILE_TOO_LARGE', 'Uploaded file is too large.');
-    }
-    return fail(res, 400, 'INVALID_UPLOAD', 'Invalid upload.');
+    return uploadFailure(res, error);
   });
 }
 
@@ -240,6 +384,27 @@ function sendFile(res, buffer, contentType, filename) {
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   res.setHeader('Cache-Control', 'no-store');
   return res.send(buffer);
+}
+
+// Gives the validated upload its allow-listed extension inside the job directory (FFmpeg uses it as a format hint).
+async function mediaInput(job, file, extension) {
+  const input = path.join(job.dir, `${crypto.randomUUID()}${extension}`);
+  await fs.rename(file.path, input);
+  return input;
+}
+
+// FFmpeg output options that stop writing once the output reaches the size limit.
+const MEDIA_OUTPUT_ARGS = ['-fs', String(MAX_MEDIA_OUTPUT_BYTES)];
+
+// Streams a finished media file to the client instead of loading it into memory.
+async function streamFile(res, file, contentType, filename) {
+  const { size } = await fs.stat(file);
+  if (size >= MAX_MEDIA_OUTPUT_BYTES) throw mediaError('OUTPUT_TOO_LARGE');
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Length', String(size));
+  await pipelineAsync(fsSync.createReadStream(file), res);
 }
 
 app.get('/', (_req, res) => {
@@ -312,23 +477,19 @@ app.post('/remove-background', conversionRateLimit, uploadSingle(imageUpload, 'i
   });
 });
 
-app.post('/convert/video-to-mp3', videoConversionRateLimit, uploadSingle(videoUpload, 'file'), async (req, res) => {
+app.post('/convert/video-to-mp3', videoConversionRateLimit, mediaJob('file', async (req, res, job) => {
   if (!req.file) return fail(res, 400, 'NO_FILE', 'No video uploaded.');
   const extension = videoInputExtension(req.file);
   if (!extension) return fail(res, 415, 'UNSUPPORTED_FORMAT', 'Unsupported video file.');
 
-  return withJob(res, async (jobDir) => {
-    const input = path.join(jobDir, `${crypto.randomUUID()}${extension}`);
-    const output = path.join(jobDir, `${crypto.randomUUID()}.mp3`);
-    await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
-    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...MEDIA_INPUT_ARGS, '-i', input, '-vn', '-c:a', 'libmp3lame', '-b:a', '192k', output], VIDEO_PROCESS_TIMEOUT_MS);
-    if (!(await hasPacket(output, 'a'))) throw mediaError('EMPTY_OUTPUT');
-    const result = await fs.readFile(output);
-    return sendFile(res, result, 'audio/mpeg', api.safeDownloadName(req.file.originalname, '.mp3', 'audio'));
-  });
-});
+  const input = await mediaInput(job, req.file, extension);
+  const output = path.join(job.dir, `${crypto.randomUUID()}.mp3`);
+  await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...MEDIA_INPUT_ARGS, '-i', input, '-vn', '-c:a', 'libmp3lame', '-b:a', '192k', ...MEDIA_OUTPUT_ARGS, output], VIDEO_PROCESS_TIMEOUT_MS, job.signal);
+  if (!(await hasPacket(output, 'a', job.signal))) throw mediaError('EMPTY_OUTPUT');
+  return streamFile(res, output, 'audio/mpeg', api.safeDownloadName(req.file.originalname, '.mp3', 'audio'));
+}));
 
-app.post('/convert/audio-formats', videoConversionRateLimit, uploadSingle(videoUpload, 'file'), async (req, res) => {
+app.post('/convert/audio-formats', videoConversionRateLimit, mediaJob('file', async (req, res, job) => {
   if (!req.file) return fail(res, 400, 'NO_FILE', 'No audio uploaded.');
   const extension = audioInputExtension(req.file);
   const format = String(req.body?.format || '').toLowerCase();
@@ -337,24 +498,20 @@ app.post('/convert/audio-formats', videoConversionRateLimit, uploadSingle(videoU
   if (!settings) return fail(res, 400, 'UNSUPPORTED_OUTPUT', 'Unsupported output audio format.');
   const audioOptions=audioBitrateOptions(req.body,format);
   if (!audioOptions) return fail(res, 400, 'BAD_OPTIONS', 'Unsupported bitrate for this output format.');
-  return withJob(res, async (jobDir) => {
-    const input = path.join(jobDir, crypto.randomUUID() + extension);
-    const output = path.join(jobDir, crypto.randomUUID() + '.' + format);
-    await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
-    const outputArgs=[...settings.args];
-    if (audioOptions.bitrate) {
-      const position=outputArgs.indexOf('-b:a');
-      if (position >= 0) outputArgs[position+1]=audioOptions.bitrate+'k';
-    }
-    await runProcess('ffmpeg', ['-hide_banner','-loglevel','error','-nostdin','-y',...MEDIA_INPUT_ARGS,'-i',input,
-      '-map','0:a:0','-vn',...outputArgs,output], VIDEO_PROCESS_TIMEOUT_MS);
-    if (!(await hasPacket(output, 'a'))) throw mediaError('EMPTY_OUTPUT');
-    const bytes = await fs.readFile(output);
-    return sendFile(res, bytes, settings.mime, api.safeDownloadName(req.file.originalname, '.' + format, 'converted-audio'));
-  });
-});
+  const input = await mediaInput(job, req.file, extension);
+  const output = path.join(job.dir, crypto.randomUUID() + '.' + format);
+  const outputArgs=[...settings.args];
+  if (audioOptions.bitrate) {
+    const position=outputArgs.indexOf('-b:a');
+    if (position >= 0) outputArgs[position+1]=audioOptions.bitrate+'k';
+  }
+  await runProcess('ffmpeg', ['-hide_banner','-loglevel','error','-nostdin','-y',...MEDIA_INPUT_ARGS,'-i',input,
+    '-map','0:a:0','-vn',...outputArgs,...MEDIA_OUTPUT_ARGS,output], VIDEO_PROCESS_TIMEOUT_MS, job.signal);
+  if (!(await hasPacket(output, 'a', job.signal))) throw mediaError('EMPTY_OUTPUT');
+  return streamFile(res, output, settings.mime, api.safeDownloadName(req.file.originalname, '.' + format, 'converted-audio'));
+}));
 
-app.post('/convert/video', videoConversionRateLimit, uploadSingle(videoUpload, 'file'), async (req, res) => {
+app.post('/convert/video', videoConversionRateLimit, mediaJob('file', async (req, res, job) => {
   if (!req.file) return fail(res, 400, 'NO_FILE', 'No video uploaded.');
   const extension = videoInputExtension(req.file);
   const format = String(req.body?.format || '').toLowerCase();
@@ -364,21 +521,17 @@ app.post('/convert/video', videoConversionRateLimit, uploadSingle(videoUpload, '
   const options=videoOptions(req.body);
   if (!options) return fail(res, 400, 'BAD_OPTIONS', 'Invalid video resolution or trim interval.');
 
-  return withJob(res, async (jobDir) => {
-    const input = path.join(jobDir, `${crypto.randomUUID()}${extension}`);
-    const output = path.join(jobDir, `${crypto.randomUUID()}${settings.extension}`);
-    await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
-    if (options.start > 0) {
-      const duration = await mediaDuration(input);
-      if (duration !== null && options.start >= duration) throw mediaError('TRIM_OUT_OF_RANGE');
-    }
-    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...options.before, ...MEDIA_INPUT_ARGS, '-i', input, ...options.after, ...options.scale, ...settings.args, output], VIDEO_PROCESS_TIMEOUT_MS);
-    // FFmpeg exits 0 with a stream-less or packet-less file when the start is past the last video frame.
-    if (!(await hasPacket(output, 'v'))) throw mediaError(options.start > 0 ? 'TRIM_OUT_OF_RANGE' : 'EMPTY_OUTPUT');
-    const result = await fs.readFile(output);
-    return sendFile(res, result, settings.contentType, api.safeDownloadName(req.file.originalname, settings.extension, 'converted-video'));
-  });
-});
+  const input = await mediaInput(job, req.file, extension);
+  const output = path.join(job.dir, `${crypto.randomUUID()}${settings.extension}`);
+  if (options.start > 0) {
+    const duration = await mediaDuration(input, job.signal);
+    if (duration !== null && options.start >= duration) throw mediaError('TRIM_OUT_OF_RANGE');
+  }
+  await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...options.before, ...MEDIA_INPUT_ARGS, '-i', input, ...options.after, ...options.scale, ...settings.args, ...MEDIA_OUTPUT_ARGS, output], VIDEO_PROCESS_TIMEOUT_MS, job.signal);
+  // FFmpeg exits 0 with a stream-less or packet-less file when the start is past the last video frame.
+  if (!(await hasPacket(output, 'v', job.signal))) throw mediaError(options.start > 0 ? 'TRIM_OUT_OF_RANGE' : 'EMPTY_OUTPUT');
+  return streamFile(res, output, settings.contentType, api.safeDownloadName(req.file.originalname, settings.extension, 'converted-video'));
+}));
 
 require('./backend/smart-tools')(app, {withJob, limiter: limiter(24), python: PYTHON_BIN, fail});
 
@@ -393,6 +546,7 @@ app.use((error, _req, res, _next) => {
   if (error.code === 'UNDECODABLE_MEDIA') return fail(res, 422, 'UNDECODABLE_MEDIA', 'The media file could not be decoded or converted. It may be damaged or use an unsupported codec.');
   if (error.code === 'TRIM_OUT_OF_RANGE') return fail(res, 422, 'TRIM_OUT_OF_RANGE', 'The trim start is at or after the end of the video.');
   if (error.code === 'EMPTY_OUTPUT') return fail(res, 422, 'EMPTY_OUTPUT', 'The conversion produced no playable media. The file may not contain a usable track.');
+  if (error.code === 'OUTPUT_TOO_LARGE') return fail(res, 413, 'FILE_TOO_LARGE', 'The converted file would be too large. Try a shorter clip or a compressed format.');
   return fail(res, 500, 'PROCESSING_FAILED', 'Processing failed. Check the file and try again.');
 });
 
