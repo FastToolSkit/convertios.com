@@ -32,6 +32,17 @@
   var resolution = document.getElementById('videoResolution');
   var trimStart = document.getElementById('videoTrimStart');
   var trimEnd = document.getElementById('videoTrimEnd');
+  // Only fixed event names, tool identifiers and bounded error codes leave the page.
+  function trackConversion(stage, code) {
+    if (typeof window.gtag !== 'function') return;
+    var known = ['NETWORK', 'TIMEOUT', 'BUSY', 'RATE_LIMITED', 'BAD_OPTIONS', 'TRIM_OUT_OF_RANGE', 'UNDECODABLE_MEDIA', 'EMPTY_OUTPUT', 'FILE_TOO_LARGE',
+      'UNSUPPORTED_FORMAT', 'UNSUPPORTED_OUTPUT', 'NO_FILE', 'INVALID_UPLOAD', 'PROCESSING_FAILED', 'PROCESSING_TIMEOUT'];
+    window.gtag('event', 'tool_conversion_' + stage, {
+      tool_id: mode === 'mp3' ? 'video-to-mp3' : 'video-converter',
+      page_language: document.documentElement.lang,
+      ...(code ? { error_code: known.indexOf(code) >= 0 ? code : 'OTHER' } : {})
+    });
+  }
 
   if (format && !format.options.length) formats.forEach(function (f) { format.add(new Option(f[1], f[0])); });
   if (fixedTarget && format) { format.value = fixedTarget; format.disabled = true; }
@@ -70,6 +81,7 @@
       UI.notify(UI.t('BAD_OPTIONS')); return;
     }
     UI.clear();
+    trackConversion('attempt');
     return UI.busy(button, function () {
       progress.style.display = 'block';
       status.textContent = UI.t('working');
@@ -89,9 +101,11 @@
           if (!blob.size) throw Object.assign(new Error('empty'), { userMessage: UI.t('PROCESSING_FAILED') });
           UI.download(blob, UI.safeName(chosen.name, extension, mode === 'mp3' ? 'audio' : 'video'));
           status.textContent = mode === 'mp3' ? UI.t('successMp3') : UI.t('successVideo');
+          trackConversion('success');
         })
         .catch(function (error) {
           status.textContent = '';
+          trackConversion('failure', error.code || 'OTHER');
           UI.notify(error.userMessage || UI.t('generic'), RETRYABLE.test(error.code || '') ? { retry: convert } : {});
         })
         .finally(function () { progress.style.display = 'none'; });

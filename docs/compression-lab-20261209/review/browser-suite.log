@@ -1,0 +1,18 @@
+Page crawl
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: Timeout 30000ms exceeded.
+Call log:
+[2m  - navigating to "http://127.0.0.1:51177/audio-speed-changer/", waiting until "load"[22m
+
+    at crawl (C:\Users\ASUS\convertios-compression-lab-improvements\tests\browser\run.mjs:140:18)
+    at async file:///C:/Users/ASUS/convertios-compression-lab-improvements/tests/browser/run.mjs:212:20 {
+  log: [
+    '  - navigating to "http://127.0.0.1:51177/audio-speed-changer/", waiting until "load"'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0

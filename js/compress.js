@@ -33,11 +33,53 @@
   info.setAttribute('aria-live', 'polite');
   progressBox.insertAdjacentElement('afterend', info);
 
+  var labCopy = {"en":["Before","After","Pixel area retained","For a strict size limit, JPG or WebP may work better than PNG. Use PNG when lossless encoding is required.","Consider WebP to retain more resolution at a tight size limit; JPG is a widely compatible alternative.","Preview only; inspect fine details at full size."],"es":["Antes","Despu\u00e9s","\u00c1rea de p\u00edxeles conservada","Para un l\u00edmite estricto, JPG o WebP pueden funcionar mejor que PNG. Usa PNG si necesitas codificaci\u00f3n sin p\u00e9rdida.","Considera WebP para conservar m\u00e1s resoluci\u00f3n con un l\u00edmite estricto; JPG es una alternativa ampliamente compatible.","Vista previa; revisa los detalles a tama\u00f1o completo."],"ar":["\u0642\u0628\u0644","\u0628\u0639\u062f","\u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0628\u0643\u0633\u0644 \u0627\u0644\u0645\u062d\u062a\u0641\u0638 \u0628\u0647\u0627","\u0639\u0646\u062f \u0648\u062c\u0648\u062f \u062d\u062f \u0635\u0627\u0631\u0645 \u0644\u062d\u062c\u0645 \u0627\u0644\u0645\u0644\u0641\u060c \u0642\u062f \u064a\u0643\u0648\u0646 JPG \u0623\u0648 WebP \u0623\u0646\u0633\u0628 \u0645\u0646 PNG. \u0627\u0633\u062a\u062e\u062f\u0645 PNG \u0625\u0630\u0627 \u0643\u0646\u062a \u062a\u062d\u062a\u0627\u062c \u0625\u0644\u0649 \u0636\u063a\u0637 \u0628\u0644\u0627 \u0641\u0642\u062f.","\u0642\u062f \u064a\u062d\u0627\u0641\u0638 WebP \u0639\u0644\u0649 \u062f\u0642\u0629 \u0623\u0639\u0644\u0649 \u0639\u0646\u062f \u0627\u0644\u062d\u062f \u0627\u0644\u0635\u0627\u0631\u0645 \u0644\u0644\u062d\u062c\u0645\u061b \u0648\u064a\u0638\u0644 JPG \u0628\u062f\u064a\u0644\u0627\u064b \u0648\u0627\u0633\u0639 \u0627\u0644\u062a\u0648\u0627\u0641\u0642.","\u0647\u0630\u0647 \u0645\u0639\u0627\u064a\u0646\u0629 \u0641\u0642\u0637\u061b \u0627\u0641\u062d\u0635 \u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644 \u0628\u0627\u0644\u062d\u062c\u0645 \u0627\u0644\u0643\u0627\u0645\u0644."],"pt":["Antes","Depois","\u00c1rea de pixels preservada","Para um limite r\u00edgido, JPG ou WebP podem funcionar melhor que PNG. Use PNG quando precisar de codifica\u00e7\u00e3o sem perdas.","Considere WebP para preservar mais resolu\u00e7\u00e3o com um limite r\u00edgido; JPG \u00e9 uma alternativa amplamente compat\u00edvel.","Apenas uma pr\u00e9via; confira os detalhes no tamanho original."]};
+  var copy = labCopy[(document.documentElement.lang || 'en').toLowerCase().split('-')[0]] || labCopy.en;
+  var advice = document.createElement('p');
+  advice.setAttribute('aria-live', 'polite');
+  formatSel.insertAdjacentElement('afterend', advice);
+  var comparison = document.createElement('section');
+  comparison.hidden = true;
+  comparison.setAttribute('aria-label', copy[0] + ' / ' + copy[1]);
+  info.insertAdjacentElement('afterend', comparison);
+  function refreshAdvice() {
+    advice.textContent = Number(targetIn.value) > 0 ? (formatSel.value === 'image/png' ? copy[3] : copy[4]) : '';
+  }
+  targetIn.addEventListener('input', refreshAdvice);
+  formatSel.addEventListener('change', refreshAdvice);
+  function showComparison(r) {
+    comparison.replaceChildren();
+    var stats = document.createElement('p');
+    stats.textContent = copy[0] + ': ' + image.naturalWidth + ' × ' + image.naturalHeight + ' · ' + kb(file.size) + ' | ' + copy[1] + ': ' + r.w + ' × ' + r.h + ' · ' + kb(r.blob.size) + ' | ' + copy[2] + ': ' + (100 * r.w * r.h / (image.naturalWidth * image.naturalHeight)).toFixed(1) + '%';
+    comparison.appendChild(stats);
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px';
+    [[copy[0], image.src],[copy[1], resultUrl]].forEach(function (pair) {
+      var figure = document.createElement('figure');
+      figure.style.cssText = 'margin:0;min-width:0';
+      var img = document.createElement('img');
+      img.src = pair[1]; img.alt = pair[0];
+      img.style.cssText = 'width:100%;height:180px;object-fit:contain';
+      var caption = document.createElement('figcaption');
+      caption.textContent = pair[0];
+      figure.append(img, caption); grid.appendChild(figure);
+    });
+    comparison.appendChild(grid);
+    var note = document.createElement('p'); note.textContent = copy[5];
+    comparison.appendChild(note); comparison.hidden = false;
+  }
+
   var file = null;
   var image = null;
   var resultUrl = null;
+  function track(stage) {
+    if (typeof window.gtag === 'function') window.gtag('event', 'tool_conversion_' + stage, {
+      tool_id: 'compress-image', page_language: document.documentElement.lang
+    });
+  }
 
   if (targetIn.dataset.defaultTarget && !targetIn.value) targetIn.value = targetIn.dataset.defaultTarget;
+  refreshAdvice();
   qualitySlider.addEventListener('input', function () { qualityValue.textContent = qualitySlider.value; });
 
   function status(text) { progressBox.style.display = 'block'; progressText.textContent = text; }
@@ -56,12 +98,15 @@
       preview.alt = f.name;
       info.textContent = fmt('original', { size: kb(f.size), w: img.naturalWidth, h: img.naturalHeight });
       if (formatSel.dataset.userSet !== '1') formatSel.value = f.type === 'image/png' ? 'image/png' : f.type;
+      refreshAdvice();
     };
     img.onerror = function () { UI.notify(UI.t('notImage')); };
     img.src = url;
   }
 
   function resetResult() {
+    comparison.hidden = true;
+    comparison.replaceChildren();
     downloadLink.style.display = 'none';
     downloadLink.removeAttribute('href');
     if (resultUrl) URL.revokeObjectURL(resultUrl);
@@ -130,10 +175,10 @@
   }
 
   function finish(r, message) {
-    if (!r || !r.blob || !r.blob.size) { UI.notify(UI.t('generic'), { retry: true }); return; }
+    if (!r || !r.blob || !r.blob.size) { track('failure'); UI.notify(UI.t('generic'), { retry: true }); return; }
     var mime = r.blob.type || formatSel.value;
     return UI.verifyBlob(r.blob, mime).then(function (ok) {
-      if (!ok) { UI.notify(UI.t('generic'), { retry: true }); return; }
+      if (!ok) { track('failure'); UI.notify(UI.t('generic'), { retry: true }); return; }
       resultUrl = URL.createObjectURL(r.blob);
       downloadLink.href = resultUrl;
       downloadLink.download = UI.safeName(file.name, '-compressed' + UI.extensionFor(mime), 'image');
@@ -141,6 +186,8 @@
       downloadLink.style.display = 'block';
       progressBox.style.display = 'none';
       info.textContent = message;
+      showComparison(r);
+      track('success');
     });
   }
 
@@ -152,6 +199,7 @@
     var targetKB = raw === '' ? 0 : Number(raw);
     if (raw !== '' && !(targetKB >= 1 && targetKB <= 50000)) { UI.notify(UI.t('invalidTarget')); return; }
     var mime = formatSel.value;
+    track('attempt');
     return UI.busy(runBtn, function () {
       status(fmt('working', { p: 0 }));
       if (!targetKB) {
@@ -170,7 +218,7 @@
         var qText = r.q != null ? fmt('quality', { q: Math.round(r.q * 100) }) : '';
         return finish(r, fmt(out.outcome, { size: kb(r.blob.size), target: targetKB, w: r.w, h: r.h, q: qText }));
       });
-    }).catch(function () { UI.notify(UI.t('generic'), { retry: true }); });
+    }).catch(function () { track('failure'); UI.notify(UI.t('generic'), { retry: true }); });
   }
 
   upload.addEventListener('change', function (e) { load(e.target.files[0]); });

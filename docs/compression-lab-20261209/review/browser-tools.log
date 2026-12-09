@@ -1,0 +1,44 @@
+=== compress-image
+Tool tests
+  pass compress-image [en] 7 checks
+  pass compress-image [ar] 7 checks
+  pass compress-image [es] 7 checks
+  pass compress-image [pt] 7 checks
+  pass compress-image-to-20kb [en] 7 checks
+  pass compress-image-to-20kb [ar] 7 checks
+  pass compress-image-to-20kb [es] 7 checks
+  pass compress-image-to-20kb [pt] 7 checks
+  pass compress-image-to-50kb [en] 7 checks
+  pass compress-image-to-50kb [ar] 7 checks
+  pass compress-image-to-50kb [es] 7 checks
+  pass compress-image-to-50kb [pt] 7 checks
+  pass compress-image-to-100kb [en] 7 checks
+  pass compress-image-to-100kb [ar] 7 checks
+  pass compress-image-to-100kb [es] 7 checks
+  pass compress-image-to-100kb [pt] 7 checks
+
+Summary: 0 page failures, 0 tool failures
+exit 0
+=== video-converter
+Tool tests
+  pass video-converter [en] 5 checks
+  pass video-converter [ar] 5 checks
+  pass video-converter [es] 5 checks
+  pass video-converter [pt] 5 checks
+
+Summary: 0 page failures, 0 tool failures
+exit 0
+=== video-to-mp3
+Tool tests
+  pass video-to-mp3 [en] 5 checks
+  pass video-to-mp3 [ar] 5 checks
+  pass video-to-mp3 [es] 5 checks
+  pass video-to-mp3 [pt] 5 checks
+
+Summary: 0 page failures, 0 tool failures
+exit 0
+=== avi-to-mp4
+Tool tests
+
+Summary: 0 page failures, 0 tool failures
+exit 0

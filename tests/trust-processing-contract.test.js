@@ -42,3 +42,19 @@ test('audio guide default rates still agree with backend settings',()=>{
  assert.match(guide,/M4A: AAC at 192 kbps by default/);
  assert.match(guide,/128.{1,10}320 kbps/);
 });
+
+test('localized trust pages disclose memory and temporary file processing', () => {
+ const wording = [
+  ['', 'memory', 'temporary'],
+  ['es/', 'memoria', 'temporales'],
+  ['ar/', 'الذاكرة', 'المؤقتة'],
+  ['pt-br/', 'memória', 'temporários']
+ ];
+ for (const [locale, memory, temporary] of wording) {
+  for (const page of ['privacy/index.html', 'security/index.html']) {
+   const html = read(locale + page);
+   assert.ok(html.includes(memory), locale + page + ': memory processing');
+   assert.ok(html.includes(temporary), locale + page + ': temporary file processing');
+  }
+ }
+});

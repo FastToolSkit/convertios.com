@@ -1,0 +1,129 @@
+
+> convertios-backend@2.0.0 test
+> node --test tests/server.test.js tests/smart-guides.test.js tests/gsc-404-recovery.test.js tests/discovery-links.test.js tests/format-entrypoints.test.js tests/media-coverage.test.js tests/converter-ux-v2.test.js tests/converter-audit-repair.test.js tests/trust-processing-contract.test.js tests/file-privacy.test.js tests/blog-all-articles.test.js tests/utility-tools.test.js tests/related-tool-cards.test.js tests/media-upload-hardening.test.js && node tests/site-check.mjs
+
+✔ every category listing exposes a localized full-library link with the published count (192.5416ms)
+✔ F-2: video-tools.js defines the same non-empty, translated messages in all four languages (16.2245ms)
+✔ F-4/F-9: audio-formats.js messages are complete, translated and describe bitrates, not video settings (7.4484ms)
+✔ F-9: limit messages say MiB, never MB (5.8675ms)
+✔ F-5: video file note and messages reset on every new selection (4.0013ms)
+✔ F-5: audio file note and messages reset on every new selection (12.0846ms)
+✔ F-6: a fixed-source page names the one format it accepts (13.813ms)
+✔ F-8: Retry is offered only for temporary failures (49.3837ms)
+✔ F-3: resolution presets are an orientation-aware box (0.9805ms)
+✔ F-7/F-9: media pages have named groups, progress names and MiB wording (25.831ms)
+✔ F-10: every FFmpeg input in the media routes is limited to the local file protocol (1.8165ms)
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+[server] Request failed: TRIM_OUT_OF_RANGE
+▶ F-1/F-3/F-10: real conversions are validated by FFprobe (synthetic media)
+  ✔ trim start exactly at the end, past the end and in the last 50 ms is rejected (5936.9125ms)
+  ✔ a valid tiny trim and an end past the clip are accepted (1366.1022ms)
+  ✔ defaults keep the original size and full length (1101.925ms)
+  ✔ all 13 output containers pass validation for a valid source (6435.5596ms)
+[server] Request failed: EMPTY_OUTPUT
+  ✔ audio-only input to the video converter is reported, not downloaded (338.0374ms)
+  ✔ resolution presets: landscape, portrait, square, small and rotated (5346.3452ms)
+  ✔ audio routes validate their output and keep working for all formats (3943.7555ms)
+[server] Request failed: UNDECODABLE_MEDIA
+[server] Request failed: UNDECODABLE_MEDIA
+  ✔ an HLS playlist disguised as .mp4 never reaches the network (505.8518ms)
+  ✔ FFprobe timeouts and a missing FFprobe fail with stable codes (444.4068ms)
+  ✔ without FFprobe the server fails closed instead of sending unvalidated output (841.4987ms)
+✔ F-1/F-3/F-10: real conversions are validated by FFprobe (synthetic media) (29537.2739ms)
+ℹ valid 0.2 s trim output is 11982 bytes
+✔ video options default and resolution bounds are safe (9.8492ms)
+✔ bitrate options permit only MP3 and M4A, never free-form FFmpeg flags (0.835ms)
+✔ four languages expose real controls and guide content, not empty placeholders (104.3768ms)
+✔ smoke: FFmpeg creates playable 720p trimmed MP4 and selected bitrate audio (4496.3036ms)
+✔ every language homepage directly links to all ten published smart tools (52.6276ms)
+✔ new tool discovery section renders accessible cards and a versioned stylesheet in every locale (32.9886ms)
+✔ every homepage has crawlable cross-language navigation (7.0299ms)
+✔ every sitemap URL is reachable via ordinary HTML anchors from the homepage (1917.5283ms)
+✔ failed server file jobs remove uploads and do not expose their names or bytes (2233.7494ms)
+✔ Eight localized format entry points are indexable, canonical and mutually translated (128.628ms)
+✔ Existing general converter routes and controls remain intact (3.5277ms)
+✔ GSC November 19 actionable 404s have specific canonical redirects (36.5088ms)
+✔ GSC malformed and unrelated URLs are not given misleading redirects (0.5537ms)
+✔ localized audio format converter is linked, canonical, indexable, and securely uploaded (60.8819ms)
+✔ additional video input formats are allowed only through existing FFmpeg converter (16.15ms)
+✔ new image outputs have genuine encoders with protected signatures (401.9862ms)
+✔ F-11: media upload code paths no longer buffer whole files in memory (static check) (4.5302ms)
+▶ F-11: bounded media uploads, admission control, streaming and cleanup
+  ✔ two busy jobs: a third upload is rejected with 503 BUSY before its body is read or stored (528.0079ms)
+  ✔ malformed and malicious multipart requests fail with stable codes and leave nothing behind (576.2584ms)
+  ✔ a path-traversal filename is only used, sanitized, for the download name (490.0083ms)
+  ✔ an upload over 50 MiB without Content-Length is rejected with 413 and removed (515.1801ms)
+  ✔ cancelling during conversion stops FFmpeg, releases the slot and removes files (941.9887ms)
+  ✔ the download is streamed; the job is held until the response closes, also on cancel (3327.8584ms)
+  ✔ 20 sequential conversions leave no temporary files or slots behind (7244.79ms)
+  ✔ concurrent requests: at most two run, the rest get BUSY, every slot comes back (471.7733ms)
+  ✔ formats, trimming, bitrate and FFprobe validation still behave (3050.0416ms)
+  ✔ an output above the configured maximum is refused as FILE_TOO_LARGE and removed (4940.3512ms)
+  ✔ too little free temporary disk space is refused as BUSY before the upload is read (644.7838ms)
+  ✔ no unhandled rejections or crashes in any server (0.7223ms)
+✔ F-11: bounded media uploads, admission control, streaming and cleanup (29903.2188ms)
+ℹ slots and partial uploads cleaned 62 ms after abort
+ℹ peak bytes stored for the oversized upload: 50920296
+ℹ slot released 210 ms after cancelling a 30 s 720p VP9 conversion
+ℹ statuses: 200,200,503,503,503
+✔ all 80 localized tool pages have four valid illustrated related cards (2316.6275ms)
+✔ related image styling retains mobile two-column card grid (3.1399ms)
+✔ URL validation accepts real web addresses only (40.5468ms)
+✔ shorten returns a short link (222.9465ms)
+✔ shorten rejects invalid input with a stable code (2.4445ms)
+✔ shorten falls back to the second provider (20.2531ms)
+✔ shorten reports an outage when every provider fails (20.2151ms)
+✔ enhance validates the upload (10.8931ms)
+✔ enhance returns Cloudinary AI-enhanced bytes with a safe filename (54.8727ms)
+[enhance] result fetch failed 400 mock failure
+✔ enhance skips upscaling for large images and falls back through effects (83.9159ms)
+[enhance] workflow failed 500
+✔ enhance uses a configured workflow first and falls back to Cloudinary when it fails (66.4018ms)
+[enhance] result host not allowed: 169.254.169.254
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+✔ enhance never fetches result URLs outside the allow-list (SSRF guard) (75.8724ms)
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+[enhance] result fetch failed 400 mock failure
+✔ enhance reports an outage when no engine returns an image (117.977ms)
+✔ file signature helpers (1.9466ms)
+✔ server wiring references every handler (static check) (1.5583ms)
+✔ the established Convertios tool section conventions are present in the reference (2.7218ms)
+✔ all 40 smart pages match existing description/SEO section conventions (44.37ms)
+✔ published processing claims track every public server converter route (9.6838ms)
+✔ audio guide default rates still agree with backend settings (5.7064ms)
+✔ localized trust pages disclose memory and temporary file processing (10.4725ms)
+✔ JSON formatter reports malformed input and preserves parsed values (7.6108ms)
+✔ JSON and CSV produce real quoted artifacts and protect spreadsheet formulas (6.8609ms)
+✔ UTM output preserves existing query and fragment and rejects unsafe destinations (1.6559ms)
+✔ SEO preview derives only manual metadata and restricts image URLs (1.5035ms)
+✔ regex worker returns real captures and substitutions with bounded input (10.4382ms)
+✔ generated localized pages and directory links are present (23.3108ms)
+✔ bulk rename previews collisions and creates a valid ZIP containing original bytes (16.0135ms)
+ℹ tests 79
+ℹ suites 0
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31048.9604
+
+558 pages (556 indexable), 556 sitemap URLs: 0 problem(s), 0 warning(s)
+JSON-LD types: AboutPage 1, BlogPosting 208, BreadcrumbList 517, CollectionPage 56, FAQPage 12, NewsArticle 32, Organization 4, WebApplication 92, WebPage 155, WebSite 4
+EXIT 0
