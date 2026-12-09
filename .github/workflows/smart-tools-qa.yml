@@ -32,6 +32,11 @@ jobs:
           git diff --exit-code
       - name: Build the production container
         run: docker build -t convertios-review .
+      - name: Verify media upload admission, streaming and cleanup in production container
+        run: |
+          docker run --rm --network none --memory=512m --cpus=1 \
+            -v "$PWD/tests:/app/tests:ro" \
+            convertios-review node --test /app/tests/media-upload-hardening.test.js
       - name: Prepare a real iPhone fixture
         run: |
           mkdir -p "$RUNNER_TEMP/convertios-fixtures"
