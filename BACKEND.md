@@ -1,22 +1,32 @@
 # Convertios self-hosted backend
 
-The backend performs conversions with open-source software inside its own
-Docker container. It does not use CloudConvert, Replicate, remove.bg,
-Cloudinary, or another conversion provider.
+The backend performs most conversions with open-source software (FFmpeg,
+pdf2docx, rembg and the Python tools in `backend/`) inside its own Docker
+container. Two routes call outside services: `/api/enhance-image` uploads the
+image to Cloudinary for its AI enhancement effects, and `/api/shorten-url`
+passes the address to TinyURL (is.gd as fallback). The public Security and
+Privacy pages must name every route below that receives a user file.
 
 ## Enabled routes
 
-- `GET /health`: service and engine status.
-- `POST /convert/pdf-to-word`: one PDF in the `file` form field, processed by
-  `pdf2docx` locally.
-- `POST /remove-background`: one image in the `image_file` form field,
-  processed by the local `rembg` `u2netp` model.
-- `POST /enhance`: deliberately returns `503` until a suitable local
-  enhancement model and enough server capacity are configured.
+- `GET /health`: service status, version and engine names.
+- `POST /convert/pdf-to-word`: one PDF (`file`, 25 MB), `pdf2docx`.
+- `POST /remove-background`: one image (`image_file`, 10 MB), local `rembg`
+  `u2netp`. The public Remove BG page currently runs in the browser instead.
+- `POST /convert/video`: one video (`file`, 50 MB) to 13 output formats, FFmpeg.
+- `POST /convert/video-to-mp3`: one video (`file`, 50 MB) to 192 kbps MP3.
+- `POST /convert/audio-formats`: one audio file (`file`, 50 MB) to MP3, WAV,
+  FLAC, OGG, OPUS, M4A, AAC, AIFF or WMA.
+- `POST /convert/smart/:tool`: HEIC to JPG/PDF, AVIF to PNG, GIF compressor,
+  MP4 to GIF, video compressor, image to text and PDF to text.
+- `POST /convert/artifact/:tool`: invoice PDF, CSV/XLSX, compress PDF and
+  searchable PDF (OCR).
+- `POST /api/enhance-image`: Cloudinary AI enhancement (8 MB).
+- `POST /api/shorten-url`: TinyURL / is.gd.
 
 Uploaded files use a unique private temporary directory and are deleted after
 every request, including failed requests. The service limits upload size,
-request rate, processing time, and concurrent jobs.
+request rate, processing time, and concurrent jobs (`MAX_ACTIVE_JOBS`, 2).
 
 ## Local Docker test
 
@@ -37,4 +47,4 @@ After deployment, keep the existing Render URL in the pages or attach
 `api.convertios.com` to the service. Add preview domains to
 `EXTRA_ALLOWED_ORIGINS` as a comma-separated list when needed.
 
-No API keys are required.
+No API keys are required; Cloudinary uses an unsigned upload preset.
