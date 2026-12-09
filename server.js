@@ -9,6 +9,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const api = require('./backend/api');
+const {videoOptions, audioBitrateOptions} = require('./backend/media-options');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -91,7 +92,9 @@ function runProcess(command, args, timeoutMs = PROCESS_TIMEOUT_MS) {
     child.on('close', (code) => {
       clearTimeout(timer);
       if (code === 0) return resolve();
-      return reject(new Error(stderr.trim() || `Processor exited with code ${code}`));
+      const failure = new Error(stderr.trim() || `Processor exited with code ${code}`);
+      if (command === 'ffmpeg') failure.code = 'UNDECODABLE_MEDIA';
+      return reject(failure);
     });
   });
 }
@@ -276,12 +279,19 @@ app.post('/convert/audio-formats', videoConversionRateLimit, uploadSingle(videoU
   const settings = Object.hasOwn(AUDIO_OUTPUTS, format) ? AUDIO_OUTPUTS[format] : null;
   if (!extension) return fail(res, 415, 'UNSUPPORTED_FORMAT', 'Unsupported input audio format.');
   if (!settings) return fail(res, 400, 'UNSUPPORTED_OUTPUT', 'Unsupported output audio format.');
+  const audioOptions=audioBitrateOptions(req.body,format);
+  if (!audioOptions) return fail(res, 400, 'BAD_OPTIONS', 'Unsupported bitrate for this output format.');
   return withJob(res, async (jobDir) => {
     const input = path.join(jobDir, crypto.randomUUID() + extension);
     const output = path.join(jobDir, crypto.randomUUID() + '.' + format);
     await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
+    const outputArgs=[...settings.args];
+    if (audioOptions.bitrate) {
+      const position=outputArgs.indexOf('-b:a');
+      if (position >= 0) outputArgs[position+1]=audioOptions.bitrate+'k';
+    }
     await runProcess('ffmpeg', ['-hide_banner','-loglevel','error','-nostdin','-y','-i',input,
-      '-map','0:a:0','-vn',...settings.args,output], VIDEO_PROCESS_TIMEOUT_MS);
+      '-map','0:a:0','-vn',...outputArgs,output], VIDEO_PROCESS_TIMEOUT_MS);
     const bytes = await fs.readFile(output);
     return sendFile(res, bytes, settings.mime, api.safeDownloadName(req.file.originalname, '.' + format, 'converted-audio'));
   });
@@ -294,12 +304,14 @@ app.post('/convert/video', videoConversionRateLimit, uploadSingle(videoUpload, '
   const settings = videoFormatSettings(format);
   if (!extension) return fail(res, 415, 'UNSUPPORTED_FORMAT', 'Unsupported input video file.');
   if (!settings) return fail(res, 400, 'UNSUPPORTED_OUTPUT', 'Unsupported output format.');
+  const options=videoOptions(req.body);
+  if (!options) return fail(res, 400, 'BAD_OPTIONS', 'Invalid video resolution or trim interval.');
 
   return withJob(res, async (jobDir) => {
     const input = path.join(jobDir, `${crypto.randomUUID()}${extension}`);
     const output = path.join(jobDir, `${crypto.randomUUID()}${settings.extension}`);
     await fs.writeFile(input, req.file.buffer, { mode: 0o600 });
-    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', '-i', input, ...settings.args, output], VIDEO_PROCESS_TIMEOUT_MS);
+    await runProcess('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', ...options.before, '-i', input, ...options.after, ...options.scale, ...settings.args, output], VIDEO_PROCESS_TIMEOUT_MS);
     const result = await fs.readFile(output);
     return sendFile(res, result, settings.contentType, api.safeDownloadName(req.file.originalname, settings.extension, 'converted-video'));
   });
@@ -315,6 +327,7 @@ app.use((error, _req, res, _next) => {
   // Log only a short reason: processor output can contain temporary file paths.
   console.error('[server] Request failed:', error.code || String(error.message || '').split('\n')[0].slice(0, 200));
   if (error.code === 'PROCESSING_TIMEOUT') return fail(res, 504, 'PROCESSING_TIMEOUT', 'Processing took too long. Try a smaller file.');
+  if (error.code === 'UNDECODABLE_MEDIA') return fail(res, 422, 'UNDECODABLE_MEDIA', 'The media file could not be decoded or converted. It may be damaged or use an unsupported codec.');
   return fail(res, 500, 'PROCESSING_FAILED', 'Processing failed. Check the file and try again.');
 });
 
